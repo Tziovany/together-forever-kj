@@ -20,12 +20,14 @@ const salida = path.join(raiz, 'evidencias');
 const url = archivo => pathToFileURL(path.join(raiz, archivo)).href;
 
 const CAPTURAS = [
-  ['02-tienda-escritorio.png', url('index.html'), '1366,2600'],
-  ['03-tienda-celular.png', url('tests/marco-celular.html') + '?src=index.html', '520,1800'],
-  ['04-panel-ingreso.png', url('admin.html'), '1366,800'],
-  ['05-panel-pedidos-demo.png', url('admin.html') + '?demo=1', '1366,1100'],
-  ['06-panel-celular-demo.png', url('tests/marco-celular.html') + '?src=admin.html%3Fdemo%3D1', '520,1800'],
-  ['07-logo-propuesta.png', url('logo.html'), '1200,1000']
+  ['02-catalogo-escritorio.png', url('index.html'), '1366,2600'],
+  ['03-catalogo-celular.png', url('tests/marco-celular.html') + '?src=index.html', '520,1800'],
+  ['04-detalle-producto-escritorio.png', url('index.html') + '#producto=cuadro-corazon-qr', '1366,900'],
+  ['05-detalle-producto-celular.png', url('tests/marco-celular.html') + '?src=index.html%23producto%3Dramo-amarillo', '520,1800'],
+  ['06-pos-ingreso.png', url('pos/index.html'), '1366,800'],
+  ['07-pos-pedidos-demo.png', url('pos/index.html') + '?demo=1', '1366,1150'],
+  ['09-pos-celular-demo.png', url('tests/marco-celular.html') + '?src=pos/index.html%3Fdemo%3D1', '520,1800'],
+  ['10-logo-propuesta.png', url('logo.html'), '1200,1000']
 ];
 
 for (const [nombre, direccion, tamano] of CAPTURAS) {

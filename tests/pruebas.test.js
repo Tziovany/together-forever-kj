@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const KMData = require('../js/data.js');
 const KMStore = require('../js/store.js');
 const KMDemo = require('../js/demo.js');
+const KMConfig = require('../js/config.js');
 
 // Reemplazo de localStorage en memoria
 function memoria() {
@@ -22,9 +23,9 @@ const pedidoValido = {
 };
 
 test('formato de pesos colombianos', () => {
-  assert.equal(KMStore.formatoPesos(95000), '$95.000');
-  assert.equal(KMStore.formatoPesos(1250000), '$1.250.000');
-  assert.equal(KMStore.formatoPesos(0), '$0');
+  assert.equal(KMData.formatoPesos(95000), '$95.000');
+  assert.equal(KMData.formatoPesos(1250000), '$1.250.000');
+  assert.equal(KMData.formatoPesos(0), '$0');
 });
 
 test('fecha local no se corre a UTC en la noche de Bogotá', () => {
@@ -123,4 +124,15 @@ test('enlace de WhatsApp con el pedido', () => {
   assert.ok(url.startsWith('https://wa.me/573016748224?text='));
   assert.match(decodeURIComponent(url), /KM-0001/);
   assert.match(decodeURIComponent(url), /\$190\.000/);
+});
+
+test('catálogo: enlace de WhatsApp por producto', () => {
+  const url = KMData.enlaceProducto(KMData.buscarProducto('ramo-amarillo'));
+  assert.ok(url.startsWith('https://wa.me/573016748224?text='));
+  assert.match(decodeURIComponent(url), /Ramo de rosas amarillas/);
+  assert.match(decodeURIComponent(url), /\$85\.000/);
+});
+
+test('el sitio arranca en modo catálogo (pedidos en línea apagados)', () => {
+  assert.equal(KMConfig.pedidosEnLinea, false);
 });

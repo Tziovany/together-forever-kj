@@ -1,0 +1,23 @@
+✔ formato de pesos colombianos (1.544ms)
+✔ fecha local no se corre a UTC en la noche de Bogotá (0.1364ms)
+✔ pedido válido no tiene errores (0.6216ms)
+✔ rechaza celular inválido, fecha pasada y campos vacíos (0.2542ms)
+✔ acepta entrega para hoy (0.1227ms)
+✔ crear pedido: código consecutivo, total y estado nuevo (7.9083ms)
+✔ pedido inválido no se guarda (0.1537ms)
+✔ cambiar estado solo acepta estados conocidos (0.2356ms)
+✔ resumen de ventas con los pedidos de ejemplo (0.9734ms)
+✔ datos guardados dañados no rompen el panel (0.2323ms)
+✔ catálogo: ids únicos, precios y fotos dentro de la galería (0.2014ms)
+✔ filtros del catálogo por categoría y búsqueda (0.1932ms)
+✔ enlace de WhatsApp con el pedido (0.2127ms)
+✔ catálogo: enlace de WhatsApp por producto (0.1416ms)
+✔ el sitio arranca en modo catálogo (pedidos en línea apagados) (0.0978ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 97.6135

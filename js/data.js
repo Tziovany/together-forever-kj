@@ -44,6 +44,16 @@
     'Puente Aranda', 'La Candelaria', 'Rafael Uribe Uribe', 'Ciudad Bolívar', 'Sumapaz'
   ];
 
+  function formatoPesos(valor) {
+    return '$' + Math.round(valor).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  // Enlace para pedir un detalle del catálogo por WhatsApp
+  function enlaceProducto(producto) {
+    const texto = `Hola 💖 Vi en el catálogo "${producto.nombre}" (desde ${formatoPesos(producto.precio)}) y quiero pedirlo.`;
+    return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
+  }
+
   function buscarProducto(id) {
     return PRODUCTOS.find(p => p.id === id) || null;
   }
@@ -56,5 +66,5 @@
     );
   }
 
-  return { WHATSAPP, CATEGORIAS, PRODUCTOS, LOCALIDADES, buscarProducto, filtrar };
+  return { WHATSAPP, CATEGORIAS, PRODUCTOS, LOCALIDADES, formatoPesos, enlaceProducto, buscarProducto, filtrar };
 });

@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Panel del vendedor · Together Forever</title>
+  <title>POS del vendedor · Together Forever</title>
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="../css/styles.css">
 </head>
 <body>
   <section id="ingreso" class="panel-ingreso">
     <div id="logo-ingreso" style="width:110px;margin:0 auto"></div>
-    <h2 class="titulo">Panel del vendedor</h2>
+    <h2 class="titulo">POS del vendedor</h2>
     <form id="form-ingreso">
       <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" aria-label="PIN" autocomplete="off">
       <button class="btn btn-primario" style="width:100%">Entrar</button>
@@ -24,9 +24,9 @@
   <div id="panel" hidden>
     <header class="encabezado">
       <div class="contenedor">
-        <a href="index.html" class="marca" id="logo" aria-label="Ver tienda"></a>
+        <a href="../index.html" class="marca" id="logo" aria-label="Ver catálogo"></a>
         <nav class="menu">
-          <a href="index.html">Ver tienda</a>
+          <a href="../index.html">Ver catálogo</a>
           <button class="btn btn-suave btn-peq" id="salir">Salir</button>
         </nav>
       </div>
@@ -34,6 +34,7 @@
 
     <main class="contenedor seccion">
       <h1 class="titulo">Resumen del negocio</h1>
+      <p class="aviso">🚧 POS en desarrollo: por ahora los pedidos se guardan solo en este navegador.</p>
       <div class="kpis" id="kpis"></div>
 
       <div class="panel-grid">
@@ -74,10 +75,10 @@
     </main>
   </div>
 
-  <script src="js/logo.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/store.js"></script>
-  <script src="js/demo.js"></script>
-  <script src="js/admin.js"></script>
+  <script src="../js/logo.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/demo.js"></script>
+  <script src="../js/pos.js"></script>
 </body>
 </html>

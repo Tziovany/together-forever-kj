@@ -1,9 +1,11 @@
 // Pedidos: validación, guardado y resumen de ventas.
 // Boceto: guarda en localStorage del navegador. En producción se reemplaza por una base de datos.
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.KMStore = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./data.js'));
+  else root.KMStore = factory(root.KMData);
+})(typeof self !== 'undefined' ? self : this, function (KMData) {
+  const { formatoPesos } = KMData;
+
   const ESTADOS = {
     nuevo: 'Nuevo',
     en_proceso: 'En proceso',
@@ -11,10 +13,6 @@
     entregado: 'Entregado',
     cancelado: 'Cancelado'
   };
-
-  function formatoPesos(valor) {
-    return '$' + Math.round(valor).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  }
 
   // Fecha local AAAA-MM-DD (toISOString usa UTC y en Bogotá cambiaría de día a las 7 p. m.)
   function fechaISO(d) {
@@ -133,5 +131,5 @@
     return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
   }
 
-  return { ESTADOS, formatoPesos, fechaISO, validarPedido, crearStore, enlaceWhatsApp };
+  return { ESTADOS, fechaISO, validarPedido, crearStore, enlaceWhatsApp };
 });

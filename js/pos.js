@@ -1,9 +1,9 @@
-// Panel del vendedor: pedidos, estados y ventas.
+// POS del vendedor: pedidos, estados y ventas.
 // Boceto: el PIN vive en el navegador, así que NO es seguridad real. En producción va un login con servidor.
 (function () {
   const PIN_DEMO = '1234';
-  const { buscarProducto } = KMData;
-  const { ESTADOS, formatoPesos, fechaISO, crearStore } = KMStore;
+  const { formatoPesos, buscarProducto } = KMData;
+  const { ESTADOS, fechaISO, crearStore } = KMStore;
   const store = crearStore(localStorage);
 
   const $ = sel => document.querySelector(sel);

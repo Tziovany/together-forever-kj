@@ -88,6 +88,21 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .precio { font-weight: 700; color: var(--rosa); }
 .precio small { color: var(--suave); font-weight: 400; }
 .vacio { text-align: center; color: var(--suave); padding: 40px 0; }
+.foto-boton { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+
+/* Detalle de producto */
+dialog:has(.detalle) { width: min(860px, calc(100vw - 32px)); }
+.detalle { display: grid; position: relative; }
+@media (min-width: 700px) { .detalle { grid-template-columns: 1fr 1.1fr; } }
+.detalle-info { padding: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.detalle-info h2 { margin: 0; padding-right: 32px; }
+.detalle-info h4 { margin: 6px 0 0; }
+.detalle-info p { margin: 0; color: var(--suave); }
+.detalle .cerrar { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; background: #fff; box-shadow: var(--sombra); line-height: 1; }
+.detalle-info .acciones { margin-top: 8px; }
+.personaliza { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.personaliza li { background: var(--rosa-claro); border-radius: 999px; padding: 4px 12px; font-size: 14px; }
+.nota { color: var(--suave); }
 
 /* Pasos */
 .pasos { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); counter-reset: paso; }
@@ -145,3 +160,4 @@ td small { color: var(--suave); }
 .ranking li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--borde); font-size: 14px; }
 .barras-estado div { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 6px; }
 .barras-estado i { display: block; height: 10px; border-radius: 6px; background: var(--rosa); }
+.aviso { background: #fff4d6; border-radius: 12px; padding: 10px 14px; margin: 0 0 20px; }
