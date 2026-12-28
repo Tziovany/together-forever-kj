@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "tipos": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "evidencias": "vitest run --reporter=verbose > evidencias/01-pruebas-unitarias.txt && next build && playwright test --reporter=list > evidencias/09-pruebas-navegador.txt"

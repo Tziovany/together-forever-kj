@@ -22,8 +22,9 @@ jobs:
       - name: Revisión de código
         run: npm run lint
 
+      # next typegen crea PageProps/LayoutProps, que en una copia limpia aún no existen
       - name: Tipos
-        run: npx tsc --noEmit
+        run: npm run tipos
 
       - name: Pruebas unitarias
         run: npx vitest run --reporter=verbose

@@ -53,6 +53,7 @@ Los pedidos se guardan a través de `src/lib/usePedidos.ts`. Hoy usa el navegado
 
 | Comando | Qué hace |
 |---|---|
+| `npm run lint` y `npm run tipos` | Revisión de código y de tipos |
 | `npm test` | Pruebas de reglas: catálogo, validación, pedidos, ventas, CSV |
 | `npm run build` y luego `npm run test:e2e` | Pruebas en navegador sobre la versión de producción; guarda capturas en `evidencias/` |
 | `npm run evidencias` | Todo lo anterior y guarda los resultados en `evidencias/` |
