@@ -1,0 +1,44 @@
+✔ formato de pesos colombianos (0.8764ms)
+✔ fecha local no se corre a UTC en la noche de Bogotá (0.1411ms)
+✔ pedido válido no tiene errores (1.4949ms)
+✖ rechaza celular inválido, fecha pasada y campos vacíos (0.9609ms)
+✔ acepta entrega para hoy (0.1249ms)
+✔ crear pedido: código consecutivo, total y estado nuevo (25.5619ms)
+✔ pedido inválido no se guarda (0.2277ms)
+✔ cambiar estado solo acepta estados conocidos (0.2353ms)
+✔ resumen de ventas con los pedidos de ejemplo (1.2473ms)
+✔ datos guardados dañados no rompen el panel (0.2395ms)
+✔ catálogo: ids únicos, precios y fotos dentro de la galería (0.2069ms)
+✔ filtros del catálogo por categoría y búsqueda (0.6455ms)
+✔ enlace de WhatsApp con el pedido (0.6508ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 12
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 122.3524
+
+✖ failing tests:
+
+test at tests\pruebas.test.js:38:1
+✖ rechaza celular inválido, fecha pasada y campos vacíos (0.9609ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  7 !== 6
+  
+      at TestContext.<anonymous> (C:\Users\Giovanny\Documents\develop\regalos-bogota-kj\tests\pruebas.test.js:42:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1397:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:969:18)
+      at Test.postRun (node:internal/test_runner/test:1537:19)
+      at Test.run (node:internal/test_runner/test:1462:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 7,
+    expected: 6,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

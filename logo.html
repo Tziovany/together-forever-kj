@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Propuesta de logo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .comparar { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .lamina { background: #fff; border-radius: 24px; padding: 24px; box-shadow: var(--sombra); text-align: center; }
+    .lamina img { max-width: 100%; }
+    .avatares { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+    .avatar { width: 160px; height: 160px; border-radius: 50%; display: grid; place-items: center; }
+    .paleta { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .paleta span { width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: end center; font-size: 11px; padding-bottom: 4px; color: #3b2340; }
+  </style>
+</head>
+<body>
+  <main class="contenedor" style="padding:32px 16px">
+    <h1 class="titulo">Propuesta de logo juvenil</h1>
+    <div class="comparar">
+      <div class="lamina">
+        <h3>Logo actual</h3>
+        <img src="assets/logo-actual.png" alt="Logo actual" width="160">
+      </div>
+      <div class="lamina">
+        <h3>Propuesta nueva</h3>
+        <div id="logo-grande"></div>
+      </div>
+    </div>
+
+    <div class="lamina" style="margin-top:24px">
+      <h3>Versión para foto de perfil (Instagram / WhatsApp)</h3>
+      <div class="avatares">
+        <div class="avatar" style="background:#fff0f6"><div class="icono-logo" style="width:130px"></div></div>
+        <div class="avatar" style="background:#ff4f8b"><div class="icono-logo" style="width:130px"></div></div>
+        <div class="avatar" style="background:#3b2340"><div class="icono-logo" style="width:130px"></div></div>
+      </div>
+    </div>
+
+    <div class="lamina" style="margin-top:24px">
+      <h3>Paleta de colores</h3>
+      <div class="paleta">
+        <span style="background:#ff4f8b">#ff4f8b</span>
+        <span style="background:#ff8a65">#ff8a65</span>
+        <span style="background:#9b7bff">#9b7bff</span>
+        <span style="background:#ffc94d">#ffc94d</span>
+        <span style="background:#fff0f6">#fff0f6</span>
+        <span style="background:#3b2340;color:#fff">#3b2340</span>
+      </div>
+    </div>
+  </main>
+  <script src="js/logo.js"></script>
+  <script>
+    document.getElementById('logo-grande').innerHTML = KMLogo.completo();
+    document.querySelectorAll('.icono-logo').forEach(el => { el.innerHTML = KMLogo.icono(); });
+  </script>
+</body>
+</html>

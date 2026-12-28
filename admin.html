@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel del vendedor · Together Forever</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <section id="ingreso" class="panel-ingreso">
+    <div id="logo-ingreso" style="width:110px;margin:0 auto"></div>
+    <h2 class="titulo">Panel del vendedor</h2>
+    <form id="form-ingreso">
+      <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" aria-label="PIN" autocomplete="off">
+      <button class="btn btn-primario" style="width:100%">Entrar</button>
+      <p id="error-pin" class="errores" hidden>PIN incorrecto</p>
+    </form>
+    <p><small>Boceto: el PIN de prueba es 1234.</small></p>
+  </section>
+
+  <div id="panel" hidden>
+    <header class="encabezado">
+      <div class="contenedor">
+        <a href="index.html" class="marca" id="logo" aria-label="Ver tienda"></a>
+        <nav class="menu">
+          <a href="index.html">Ver tienda</a>
+          <button class="btn btn-suave btn-peq" id="salir">Salir</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="contenedor seccion">
+      <h1 class="titulo">Resumen del negocio</h1>
+      <div class="kpis" id="kpis"></div>
+
+      <div class="panel-grid">
+        <div class="caja">
+          <div class="barra">
+            <h2 style="margin:0 auto 0 0">Pedidos</h2>
+            <select id="filtro-estado" class="estado" aria-label="Filtrar por estado"></select>
+            <button class="btn btn-suave btn-peq" id="exportar">Descargar CSV</button>
+          </div>
+          <div class="tabla-scroll">
+            <table>
+              <thead><tr><th>Código</th><th>Cliente</th><th>Detalle</th><th>Entrega</th><th>Total</th><th>Estado</th><th></th></tr></thead>
+              <tbody id="tabla"></tbody>
+            </table>
+          </div>
+          <p class="vacio" id="sin-pedidos" hidden>Aún no hay pedidos. Cuando un cliente pida desde la web, aparecerá aquí.</p>
+        </div>
+
+        <aside style="display:grid;gap:20px;align-content:start">
+          <div class="caja">
+            <h3>Pedidos por estado</h3>
+            <div class="barras-estado" id="por-estado"></div>
+          </div>
+          <div class="caja">
+            <h3>Más pedidos</h3>
+            <ol class="ranking" id="ranking"></ol>
+          </div>
+          <div class="caja">
+            <h3>Datos de prueba</h3>
+            <p><small>Solo para revisar el boceto.</small></p>
+            <div class="barra">
+              <button class="btn btn-suave btn-peq" id="cargar-demo">Cargar ejemplos</button>
+              <button class="btn btn-suave btn-peq" id="borrar">Borrar todo</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/logo.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
