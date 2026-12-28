@@ -1,80 +1,92 @@
 # Together Forever · Detalles en Bogotá
 
-Catálogo web del emprendimiento **KM Together Forever – detalles que perduran** (WhatsApp 301 674 8224), con el **POS del vendedor** en desarrollo en el mismo proyecto.
+Catálogo web del emprendimiento **KM Together Forever – detalles que perduran** (WhatsApp 301 674 8224) y **POS del vendedor** en desarrollo, en un solo proyecto Next.js.
 
-## Qué hay hoy
-
-| Parte | Estado | Dónde |
+| Parte | Estado | Ruta |
 |---|---|---|
-| **Catálogo** | ✅ Listo para publicar | `index.html` |
-| **POS del vendedor** | 🚧 En desarrollo (no enlazado desde el catálogo) | `pos/index.html` |
-| **Logo juvenil** | Propuesta | `logo.html`, `assets/logo-km.svg` |
+| **Catálogo** | ✅ Listo para publicar | `/` y `/producto/[id]` |
+| **POS del vendedor** | 🚧 En desarrollo (no enlazado desde el catálogo, no indexado) | `/pos` |
 
-**Catálogo**: 20 detalles con fotos reales, filtros por categoría, buscador por ocasión (amor, cumpleaños, mamá…) y ficha de cada producto con botón **“Pedir por WhatsApp”**, que abre el chat con el nombre y precio del detalle ya escritos. Cada ficha tiene su propio enlace para compartir en Instagram o WhatsApp, por ejemplo `index.html#producto=ramo-amarillo`.
+## Tecnología
 
-**POS (boceto)**: pedidos, cambio de estado (Nuevo → En proceso → Listo → Entregado / Cancelado), ventas entregadas, valor por entregar, ticket promedio, más pedidos y descarga en CSV. PIN de prueba `1234`; `pos/?demo=1` carga pedidos de ejemplo.
+- **Next.js 16** (App Router, Cache Components) + **React 19** + **TypeScript**
+- **Tailwind CSS 4** con los colores de la marca en `src/app/globals.css`
+- **Vitest** (pruebas de reglas) y **Playwright** (pruebas en navegador con capturas)
+- **GitHub Actions**: corre todo en cada push y guarda las evidencias
+- Próximo: **Supabase** (base de datos, inicio de sesión, fotos) y publicación en **Netlify**
 
-## Cómo crecen juntos el catálogo y el POS
+## Empezar
 
-El catálogo y el POS usan los mismos datos (`js/data.js`) y la misma lógica de pedidos (`js/store.js`). Un interruptor en `js/config.js` decide qué ve el cliente:
+Requiere Node.js 24.
 
-```js
-pedidosEnLinea: false  // hoy: catálogo, se pide por WhatsApp
-pedidosEnLinea: true   // cuando el POS esté listo: formulario de pedido que llega al POS
+```bash
+npm install
 ```
 
-Así se puede publicar el catálogo ya y seguir desarrollando el POS sin afectar lo que ven los clientes.
+```bash
+npm run dev
+```
+
+Abre http://localhost:3000 (catálogo) y http://localhost:3000/pos (POS, PIN de prueba `1234`; `/pos?demo=1` carga pedidos de ejemplo).
+
+## Catálogo y POS: cómo crecen juntos
+
+Los dos usan los mismos productos (`src/lib/catalogo.ts`) y las mismas reglas de pedidos (`src/lib/pedidos.ts`). Un interruptor decide qué ve el cliente:
+
+| `NEXT_PUBLIC_PEDIDOS_EN_LINEA` | La ficha del producto muestra |
+|---|---|
+| sin definir o `false` (hoy) | Botón **Pedir por WhatsApp** con el detalle ya escrito |
+| `true` | **Formulario de pedido** que llega al POS |
+
+Los pedidos se guardan a través de `src/lib/usePedidos.ts`. Hoy usa el navegador (localStorage); para conectar Supabase solo se reemplaza ese archivo y las pantallas siguen igual.
 
 ## Hoja de ruta del POS
 
-1. **Base de datos real** (Supabase): productos, pedidos y clientes en la nube. `js/store.js` se reemplaza por una versión que lee y escribe en Supabase con las mismas funciones (`crear`, `listar`, `cambiarEstado`, `resumen`).
+1. **Supabase**: productos, pedidos y clientes en la nube (reemplazar `usePedidos.ts`).
 2. **Inicio de sesión del vendedor** con correo (Supabase Auth) en lugar del PIN.
-3. **Registrar ventas desde el POS**: pedidos que llegan por WhatsApp o en persona, con anticipo y saldo.
-4. **Productos editables desde el POS** (fotos, precios, mostrar/ocultar) en lugar de editar `js/data.js`.
+3. **Registrar ventas desde el POS**: pedidos de WhatsApp o en persona, con anticipo y saldo.
+4. **Productos editables desde el POS** (fotos, precios, mostrar u ocultar).
 5. **App instalable** (PWA) con aviso de pedido nuevo.
-6. Encender `pedidosEnLinea` y, más adelante, pagos con Wompi o Mercado Pago.
-
-## Verlo en tu computador
-
-```bash
-python -m http.server 5500
-```
-
-Abre http://localhost:5500 (catálogo) y http://localhost:5500/pos/ (POS).
+6. Encender `NEXT_PUBLIC_PEDIDOS_EN_LINEA` y, después, pagos con Wompi o Mercado Pago.
 
 ## Pruebas
 
-```bash
-node --test "tests/*.test.js"
-```
+| Comando | Qué hace |
+|---|---|
+| `npm test` | Pruebas de reglas: catálogo, validación, pedidos, ventas, CSV |
+| `npm run build` y luego `npm run test:e2e` | Pruebas en navegador sobre la versión de producción; guarda capturas en `evidencias/` |
+| `npm run evidencias` | Todo lo anterior y guarda los resultados en `evidencias/` |
 
-```bash
-node tests/capturas.js
-```
-
-Resultados y capturas en [`evidencias/`](evidencias/README.md).
+En local Playwright usa el Chrome instalado; en GitHub Actions instala Chromium. Las evidencias de cada push quedan en la pestaña **Actions** del repositorio (artefacto `evidencias`). Detalle en [`evidencias/README.md`](evidencias/README.md).
 
 ## Estructura
 
 ```
-index.html        catálogo
-pos/index.html    POS del vendedor (en desarrollo)
-logo.html         propuesta de logo
-css/styles.css    estilos compartidos
-js/config.js      interruptores (pedidosEnLinea)
-js/data.js        catálogo, precios, localidades y enlace de WhatsApp  ← productos y precios
-js/store.js       pedidos, validación y resumen de ventas (lo usa el POS)
-js/app.js         lógica del catálogo
-js/pos.js         lógica del POS
-js/demo.js        pedidos de ejemplo
-js/logo.js        logo en SVG
-tests/            pruebas automáticas y capturas
-evidencias/       resultados de las pruebas
+src/
+  app/
+    (tienda)/              catálogo público (encabezado y pie compartidos)
+      page.tsx             portada + catálogo + cómo pedir
+      producto/[id]/       ficha de cada producto (20 páginas estáticas)
+    pos/                   POS del vendedor
+    not-found.tsx          página 404
+  components/              Logo, Catalogo, TarjetaProducto, FormularioPedido, pos/PanelPos
+  lib/
+    catalogo.ts            productos, precios, categorías, localidades  ← editar aquí
+    pedidos.ts             reglas de pedidos y ventas (funciones puras)
+    usePedidos.ts          dónde se guardan los pedidos (hoy: navegador)
+    config.ts              interruptor de pedidos en línea
+    demo.ts                pedidos de ejemplo
+  proxy.ts                 404 real para productos que no existen
+public/productos/          una foto por producto
+public/marca/              logo actual y propuesta (SVG)
+tests/unit/                Vitest
+tests/e2e/                 Playwright
+evidencias/                capturas y resultados de pruebas
 ```
 
-## Limitaciones actuales
+## Pendientes conocidos
 
-- Los pedidos del POS se guardan **en el navegador** (localStorage) hasta conectar la base de datos.
-- El PIN del POS está en el código: **no es seguridad real**.
-- Los precios son de referencia y se ajustan en `js/data.js`.
-- Las fotos se recortan de las galerías de Instagram (`assets/galeria-*.webp`); lo ideal es una foto individual por producto.
+- Las fotos salen de capturas de Instagram (baja resolución y con íconos en la esquina). Reemplazar los archivos en `public/productos/` por fotos originales, con el mismo nombre.
+- Los precios son de referencia.
+- El PIN del POS no es seguridad real hasta conectar Supabase Auth.
+- El boceto HTML anterior quedó guardado en git con la etiqueta `v0-boceto`.

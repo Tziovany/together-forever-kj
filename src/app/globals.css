@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-rosa: #ff4f8b;
+  --color-rosa-claro: #fff0f6;
+  --color-coral: #ff8a65;
+  --color-lila: #9b7bff;
+  --color-amarillo: #ffc94d;
+  --color-tinta: #3b2340;
+  --color-suave: #7a6680;
+  --color-crema: #fff7fb;
+  --color-borde: #f3dbe7;
+  --color-whatsapp: #25d366;
+
+  --font-sans: var(--font-fredoka), system-ui, sans-serif;
+  --font-script: var(--font-pacifico), cursive;
+
+  --shadow-suave: 0 8px 24px rgb(255 79 139 / 0.12);
+}
+
+body {
+  background: var(--color-crema);
+  color: var(--color-tinta);
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold transition hover:-translate-y-0.5;
+}
+@utility btn-primario {
+  @apply btn bg-linear-to-br from-rosa to-coral text-white shadow-suave;
+}
+@utility btn-whatsapp {
+  @apply btn bg-whatsapp text-white;
+}
+@utility btn-suave {
+  @apply btn bg-rosa-claro text-rosa;
+}
+@utility titulo {
+  @apply font-script text-3xl text-rosa sm:text-4xl;
+}
+@utility sello {
+  @apply rounded-full border border-borde bg-white px-3 py-1 text-sm;
+}
+@utility tarjeta {
+  @apply rounded-[20px] bg-white shadow-suave;
+}
+@utility campo {
+  @apply rounded-xl border border-borde bg-white px-3 py-2.5 outline-lila focus:outline-2;
+}

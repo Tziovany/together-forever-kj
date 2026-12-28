@@ -1,44 +1,43 @@
-# Evidencias de pruebas
+# Evidencias de pruebas · Migración a Next.js · 28/12/2026
 
-## Iteración 2 · Modo catálogo y POS separado · 28/12/2026
+Se regeneran con `npm run evidencias` y en cada push en GitHub Actions.
 
-### Pruebas automáticas (`node --test "tests/*.test.js"`)
+## Resultados
 
 | Archivo | Resultado |
 |---|---|
-| `08-pruebas-modo-catalogo.txt` | **15/15 pasan.** Se suman: enlace de WhatsApp por producto y que el sitio arranque en modo catálogo. |
+| `01-pruebas-unitarias.txt` | **21/21** (Vitest): catálogo, validación, pedidos, estados, ventas, CSV, WhatsApp, modo catálogo |
+| `09-pruebas-navegador.txt` | **13/13** (Playwright sobre la versión de producción) |
 
-### Capturas (`node tests/capturas.js`)
+## Capturas
 
 | Archivo | Qué muestra |
 |---|---|
-| `02-catalogo-escritorio.png` | Catálogo en computador, sin enlace al POS |
+| `02-catalogo-escritorio.png` | Portada y catálogo completo |
 | `03-catalogo-celular.png` | Catálogo en celular (390 px) |
-| `04-detalle-producto-escritorio.png` | Ficha del producto con “Pedir por WhatsApp” |
-| `05-detalle-producto-celular.png` | Ficha del producto en celular |
-| `06-pos-ingreso.png` | Ingreso al POS con PIN |
-| `07-pos-pedidos-demo.png` | POS con pedidos de ejemplo y aviso “en desarrollo” |
-| `09-pos-celular-demo.png` | POS en celular |
-| `10-logo-propuesta.png` | Logo actual frente a la propuesta juvenil |
+| `04-ficha-producto-escritorio.png` | Ficha `/producto/ramo-amarillo` con “Pedir por WhatsApp” y relacionados |
+| `05-ficha-producto-celular.png` | Ficha en celular |
+| `06-pos-ingreso.png` | Ingreso al POS |
+| `07-pos-pedidos-escritorio.png` | POS con pedidos de ejemplo |
+| `08-pos-celular.png` | POS en celular |
 
-### Prueba manual en navegador (localhost:5500)
+## Hallazgos durante las pruebas
+
+| Hallazgo | Causa | Solución |
+|---|---|---|
+| Producto inexistente respondía **200** la primera vez | Con Cache Components, Next.js envía la página antes de saber si el producto existe (queda con `noindex`, pero no es un 404 real) | `src/proxy.ts` revisa el producto antes y responde **404**. Prueba repetida 3 veces en frío tras compilar: pasa |
+| Si se enviaba un formulario **antes de que cargara la página**, el navegador ponía los datos en la URL (`/pos?pin=…`) | El formulario aún no estaba controlado por React | Botón de envío deshabilitado hasta que la página carga (`useHidratado`). Prueba: el HTML del servidor trae `Entrar` deshabilitado |
+| Prueba del PIN fallaba | Next.js agrega su propio `role="alert"`; el error estaba en la prueba | Se busca la alerta por su texto |
+| `vitest` no instalaba | La plantilla traía tipos de Node 20 y el equipo usa Node 24 | `@types/node@24` |
+
+## Prueba manual con pedidos en línea encendidos
+
+Compilado con `NEXT_PUBLIC_PEDIDOS_EN_LINEA=true` y revisado en el navegador:
 
 | Paso | Resultado |
 |---|---|
-| Abrir el catálogo | ✔ 20 productos, ningún enlace al POS |
-| “Ver detalle” de Ramo de rosas amarillas | ✔ Abre la ficha y el enlace queda `#producto=ramo-amarillo` |
-| Botón “Pedir por WhatsApp” | ✔ Mensaje: *Vi en el catálogo "Ramo de rosas amarillas" (desde $85.000) y quiero pedirlo.* |
-| Cerrar la ficha | ✔ Se limpia el enlace |
-| Abrir un enlace directo `#producto=cuadro-corazon-qr` | ✔ Abre esa ficha |
-| Celular: la ficha abre arriba con la × visible | ✔ (se corrigió: antes abría desplazada y la × quedaba bajo la foto) |
-| Encender `pedidosEnLinea` en el navegador | ✔ La ficha muestra “Hacer pedido”, el formulario crea `KM-0001` |
-| Ese pedido en el POS (`/pos/`, PIN 1234) | ✔ Aparece en la tabla; “Cargar ejemplos” suma 8 y los indicadores se actualizan |
-
-## Iteración 1 · Boceto inicial · 28/12/2026
-
-| Archivo | Resultado |
-|---|---|
-| `01a-pruebas-primera-corrida-falla.txt` | 12/13. Falló una prueba: esperaba 6 errores con el formulario vacío y son 7 campos obligatorios. El error estaba en la prueba, no en la tienda. Se corrigió la prueba. |
-| `01b-pruebas-automaticas-ok.txt` | 13/13 pasan. |
-
-Prueba manual de la iteración 1: formulario vacío con errores, total recalculado ($170.000 por 2 ramos), nombre con HTML mostrado como texto, PIN incorrecto bloqueado, pedido visible en el panel y ventas actualizadas al marcarlo entregado.
+| Ficha de “Oso de rosas en caja acrílica” | ✔ Muestra el formulario en lugar del botón de WhatsApp |
+| Cantidad 2 | ✔ Total $240.000 |
+| Enviar sin localidad ni dirección | ✔ Muestra los 2 errores y no guarda |
+| Completar y enviar | ✔ Pedido `KM-0001` con botón para enviar fotos por WhatsApp |
+| Entrar al POS | ✔ Aparece `KM-0001 · Ana Prueba · ×2` como pedido nuevo; la URL queda limpia |

@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 C:/Users/Giovanny/Documents/develop/regalos-bogota-kj
+
+ ✓ tests/unit/catalogo.test.ts > catálogo > formato de pesos colombianos 2ms
+ ✓ tests/unit/catalogo.test.ts > catálogo > ids únicos, precios, categorías válidas y foto existente 4ms
+ ✓ tests/unit/catalogo.test.ts > catálogo > filtros por categoría y búsqueda 1ms
+ ✓ tests/unit/catalogo.test.ts > catálogo > relacionados son de la misma categoría y no incluyen el producto 0ms
+ ✓ tests/unit/catalogo.test.ts > catálogo > enlace de WhatsApp por producto 0ms
+ ✓ tests/unit/catalogo.test.ts > catálogo > producto inexistente 0ms
+ ✓ tests/unit/pedidos.test.ts > validación > pedido válido no tiene errores 2ms
+ ✓ tests/unit/pedidos.test.ts > validación > rechaza celular inválido, fecha pasada y cantidad fuera de rango 0ms
+ ✓ tests/unit/pedidos.test.ts > validación > formulario vacío: 7 campos obligatorios 1ms
+ ✓ tests/unit/pedidos.test.ts > validación > acepta entrega para hoy 0ms
+ ✓ tests/unit/pedidos.test.ts > validación > fecha local no se corre a UTC en la noche de Bogotá 0ms
+ ✓ tests/unit/pedidos.test.ts > pedidos > código consecutivo, total, teléfono limpio y estado nuevo 1ms
+ ✓ tests/unit/pedidos.test.ts > pedidos > pedido inválido no se crea 0ms
+ ✓ tests/unit/pedidos.test.ts > pedidos > cambiar estado solo acepta estados y pedidos conocidos 0ms
+ ✓ tests/unit/pedidos.test.ts > pedidos > datos guardados dañados devuelven lista vacía 0ms
+ ✓ tests/unit/pedidos.test.ts > pedidos > ordena del más reciente al más antiguo 8ms
+ ✓ tests/unit/pedidos.test.ts > resumen de ventas > con los pedidos de ejemplo 1ms
+ ✓ tests/unit/pedidos.test.ts > resumen de ventas > sin pedidos 0ms
+ ✓ tests/unit/pedidos.test.ts > salidas > enlace de WhatsApp con el pedido 0ms
+ ✓ tests/unit/pedidos.test.ts > salidas > CSV escapa comillas 0ms
+ ✓ tests/unit/pedidos.test.ts > salidas > el sitio arranca en modo catálogo (pedidos en línea apagados) 0ms
+
+ Test Files  2 passed (2)
+      Tests  21 passed (21)
+   Start at  16:47:13
+   Duration  202ms (import 38%, tests 29%, transform 20%, worker 13%, environment 1%)
+
