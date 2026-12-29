@@ -12,31 +12,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Usa la versión de pnpm de "packageManager" en package.json
+      - uses: pnpm/action-setup@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
+          cache: pnpm
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       - name: Revisión de código
-        run: npm run lint
+        run: pnpm lint
 
       # next typegen crea PageProps/LayoutProps, que en una copia limpia aún no existen
       - name: Tipos
-        run: npm run tipos
+        run: pnpm tipos
 
       - name: Pruebas unitarias
-        run: npx vitest run --reporter=verbose
+        run: pnpm exec vitest run --reporter=verbose
 
       - name: Compilar
-        run: npm run build
+        run: pnpm build
 
       - name: Instalar navegador de pruebas
-        run: npx playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium
 
       - name: Pruebas en navegador
-        run: npx playwright test
+        run: pnpm exec playwright test
 
       - name: Guardar evidencias
         if: always()

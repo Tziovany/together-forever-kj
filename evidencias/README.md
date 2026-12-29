@@ -1,13 +1,13 @@
 # Evidencias de pruebas · Migración a Next.js · 28/12/2026
 
-Se regeneran con `npm run evidencias` y en cada push en GitHub Actions.
+Se regeneran con `pnpm evidencias` y en cada push en GitHub Actions.
 
 ## Resultados
 
 | Archivo | Resultado |
 |---|---|
 | `01-pruebas-unitarias.txt` | **21/21** (Vitest): catálogo, validación, pedidos, estados, ventas, CSV, WhatsApp, modo catálogo |
-| `09-pruebas-navegador.txt` | **15/15** (Playwright sobre la versión de producción) |
+| `09-pruebas-navegador.txt` | **16/16** (Playwright sobre la versión de producción) |
 
 ## Capturas
 

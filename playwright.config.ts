@@ -21,9 +21,9 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], channel: process.env.CI ? undefined : "chrome" },
     },
   ],
-  // Prueba la versión de producción (ejecuta antes `npm run build`)
+  // Prueba la versión de producción (ejecuta antes `pnpm build`)
   webServer: {
-    command: `npx next start -p ${PUERTO}`,
+    command: `pnpm exec next start -p ${PUERTO}`,
     url: `http://localhost:${PUERTO}`,
     reuseExistingServer: !process.env.CI,
   },

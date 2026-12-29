@@ -3,14 +3,14 @@
   "configurations": [
     {
       "name": "dev",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["dev"],
       "port": 3000
     },
     {
       "name": "produccion",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["next", "start", "-p", "3200"],
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["exec", "next", "start", "-p", "3200"],
       "port": 3200
     }
   ]

@@ -1,0 +1,6 @@
+# Configuración de pnpm para este proyecto
+peerDependencyRules:
+  allowedVersions:
+    # La plantilla de Next 16 usa ESLint 10; algunos plugins de eslint-config-next aún declaran hasta la 9,
+    # pero funcionan (la revisión de código pasa en local y en GitHub Actions).
+    eslint: "10"

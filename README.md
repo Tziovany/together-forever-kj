@@ -27,19 +27,20 @@ Cómo se hizo: la imagen recibida (150 × 150 px) venía cortada a los lados. Se
 - **Next.js 16** (App Router, Cache Components) + **React 19** + **TypeScript**
 - **Tailwind CSS 4** con los colores del logo en `src/app/globals.css`
 - **Vitest** (pruebas de reglas) y **Playwright** (pruebas en navegador con capturas)
+- **pnpm** como gestor de paquetes
 - **GitHub Actions**: corre todo en cada push y guarda las evidencias
 - Próximo: **Supabase** (base de datos, inicio de sesión, fotos) y publicación en **Netlify**
 
 ## Empezar
 
-Requiere Node.js 24.
+Requiere Node.js 24 y **pnpm** (la versión exacta está en `packageManager` de `package.json`; con `corepack enable` se usa sola).
 
 ```bash
-npm install
+pnpm install
 ```
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 Abre http://localhost:3000 (catálogo) y http://localhost:3000/pos (POS, PIN de prueba `1234`; `/pos?demo=1` carga pedidos de ejemplo).
@@ -68,10 +69,10 @@ Los pedidos se guardan a través de `src/lib/usePedidos.ts`. Hoy usa el navegado
 
 | Comando | Qué hace |
 |---|---|
-| `npm run lint` y `npm run tipos` | Revisión de código y de tipos |
-| `npm test` | Pruebas de reglas: catálogo, validación, pedidos, ventas, CSV |
-| `npm run build` y luego `npm run test:e2e` | Pruebas en navegador sobre la versión de producción; guarda capturas en `evidencias/` |
-| `npm run evidencias` | Todo lo anterior y guarda los resultados en `evidencias/` |
+| `pnpm lint` y `pnpm tipos` | Revisión de código y de tipos |
+| `pnpm test` | Pruebas de reglas: catálogo, validación, pedidos, ventas, CSV |
+| `pnpm build` y luego `pnpm test:e2e` | Pruebas en navegador sobre la versión de producción; guarda capturas en `evidencias/` |
+| `pnpm evidencias` | Todo lo anterior y guarda los resultados en `evidencias/` |
 
 En local Playwright usa el Chrome instalado; en GitHub Actions instala Chromium. Las evidencias de cada push quedan en la pestaña **Actions** del repositorio (artefacto `evidencias`). Detalle en [`evidencias/README.md`](evidencias/README.md).
 
