@@ -25,6 +25,6 @@
 
  Test Files  2 passed (2)
       Tests  21 passed (21)
-   Start at  16:47:13
-   Duration  202ms (import 38%, tests 29%, transform 20%, worker 13%, environment 1%)
+   Start at  19:19:49
+   Duration  198ms (import 37%, tests 27%, transform 23%, worker 13%)
 

@@ -32,7 +32,7 @@ export default async function PaginaProducto({ params }: PageProps<"/producto/[i
 
       <article className="tarjeta grid overflow-hidden md:grid-cols-[1fr_1.1fr]">
         <div className="relative aspect-[3/4] bg-rosa-claro">
-          <Image src={producto.foto} alt={producto.nombre} fill priority sizes="(min-width: 768px) 500px, 100vw" className="object-cover" />
+          <Image src={producto.foto} alt={producto.nombre} fill loading="eager" sizes="(min-width: 768px) 500px, 100vw" className="object-cover" />
         </div>
         <div className="flex flex-col items-start gap-3 p-6">
           <span className="sello">{nombreCategoria(producto.categoria)}</span>

@@ -1,21 +1,24 @@
 @import "tailwindcss";
 
+/* Colores del logo original: dorado, rosa pastel, verde salvia, crema y café */
 @theme {
-  --color-rosa: #ff4f8b;
-  --color-rosa-claro: #fff0f6;
-  --color-coral: #ff8a65;
-  --color-lila: #9b7bff;
-  --color-amarillo: #ffc94d;
-  --color-tinta: #3b2340;
-  --color-suave: #7a6680;
-  --color-crema: #fff7fb;
-  --color-borde: #f3dbe7;
+  --color-rosa: #b45a75;
+  --color-rosa-claro: #fbeef0;
+  --color-dorado: #c49a4c;
+  --color-dorado-oscuro: #a67c35;
+  --color-dorado-claro: #e6c98a;
+  --color-salvia: #7f9a6c;
+  --color-tinta: #4a3527;
+  --color-suave: #84705f;
+  --color-crema: #fdf8f2;
+  --color-borde: #eedfd2;
   --color-whatsapp: #25d366;
 
   --font-sans: var(--font-fredoka), system-ui, sans-serif;
-  --font-script: var(--font-pacifico), cursive;
+  --font-script: var(--font-great-vibes), cursive;
+  --font-serif: var(--font-cinzel), serif;
 
-  --shadow-suave: 0 8px 24px rgb(255 79 139 / 0.12);
+  --shadow-suave: 0 8px 24px rgb(166 124 53 / 0.12);
 }
 
 body {
@@ -27,7 +30,7 @@ body {
   @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold transition hover:-translate-y-0.5;
 }
 @utility btn-primario {
-  @apply btn bg-linear-to-br from-rosa to-coral text-white shadow-suave;
+  @apply btn bg-linear-to-br from-rosa to-dorado-oscuro text-white shadow-suave;
 }
 @utility btn-whatsapp {
   @apply btn bg-whatsapp text-white;
@@ -36,7 +39,7 @@ body {
   @apply btn bg-rosa-claro text-rosa;
 }
 @utility titulo {
-  @apply font-script text-3xl text-rosa sm:text-4xl;
+  @apply font-script text-4xl text-dorado-oscuro sm:text-5xl;
 }
 @utility sello {
   @apply rounded-full border border-borde bg-white px-3 py-1 text-sm;
@@ -45,5 +48,5 @@ body {
   @apply rounded-[20px] bg-white shadow-suave;
 }
 @utility campo {
-  @apply rounded-xl border border-borde bg-white px-3 py-2.5 outline-lila focus:outline-2;
+  @apply rounded-xl border border-borde bg-white px-3 py-2.5 outline-salvia focus:outline-2;
 }

@@ -5,6 +5,17 @@ export const CELULAR = { width: 390, height: 844 };
 // Guarda una captura en evidencias/ con un nombre fijo, para revisar y versionar en git
 export async function evidencia(page: Page, nombre: string, completa = true) {
   await page.evaluate(() => document.fonts.ready);
+  if (completa) {
+    // Las fotos cargan al hacer scroll (lazy); se recorre la página para que todas salgan en la captura
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight / 2) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 80));
+      }
+      window.scrollTo(0, 0);
+    });
+    await page.waitForFunction(() => [...document.images].every((img) => img.complete && img.naturalWidth > 0));
+  }
   await page.screenshot({ path: `evidencias/${nombre}.png`, fullPage: completa });
 }
 

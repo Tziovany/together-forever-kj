@@ -37,7 +37,7 @@ export default function Inicio() {
             const p = buscarProducto(id)!;
             return (
               <div key={id} className={`relative aspect-[3/4] overflow-hidden rounded-2xl ${i === 1 ? "translate-y-4" : ""}`}>
-                <Image src={p.foto} alt={p.nombre} fill priority sizes="(min-width: 1024px) 170px, 30vw" className="object-cover" />
+                <Image src={p.foto} alt={p.nombre} fill loading="eager" sizes="(min-width: 1024px) 170px, 30vw" className="object-cover" />
               </div>
             );
           })}
@@ -54,7 +54,7 @@ export default function Inicio() {
         <ol className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
           {PASOS.map(([titulo, texto], i) => (
             <li key={titulo} className="tarjeta p-5">
-              <span className="mb-2.5 grid size-9 place-items-center rounded-full bg-lila font-bold text-white">{i + 1}</span>
+              <span className="mb-2.5 grid size-9 place-items-center rounded-full bg-salvia font-bold text-white">{i + 1}</span>
               <h3 className="mb-1 font-semibold">{titulo}</h3>
               <p className="text-suave">{texto}</p>
             </li>

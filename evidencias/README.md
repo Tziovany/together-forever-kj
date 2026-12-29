@@ -7,7 +7,7 @@ Se regeneran con `npm run evidencias` y en cada push en GitHub Actions.
 | Archivo | Resultado |
 |---|---|
 | `01-pruebas-unitarias.txt` | **21/21** (Vitest): catálogo, validación, pedidos, estados, ventas, CSV, WhatsApp, modo catálogo |
-| `09-pruebas-navegador.txt` | **13/13** (Playwright sobre la versión de producción) |
+| `09-pruebas-navegador.txt` | **15/15** (Playwright sobre la versión de producción) |
 
 ## Capturas
 
@@ -20,6 +20,7 @@ Se regeneran con `npm run evidencias` y en cada push en GitHub Actions.
 | `06-pos-ingreso.png` | Ingreso al POS |
 | `07-pos-pedidos-escritorio.png` | POS con pedidos de ejemplo |
 | `08-pos-celular.png` | POS en celular |
+| `10-marca-logo.png` | Hoja de marca: logo original, emblema, fotos de perfil y colores tomados del logo |
 
 ## Hallazgos durante las pruebas
 

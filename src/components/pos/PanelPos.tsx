@@ -99,8 +99,8 @@ function Panel() {
     <>
       <header className="sticky top-0 z-10 border-b border-borde bg-crema/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
-          <Link href="/" aria-label="Ver catálogo" className="block w-56 max-w-[55vw]">
-            <LogoCompleto className="w-full" gradiente="km-logo-pos" />
+          <Link href="/" aria-label="Ver catálogo" className="block">
+            <LogoCompleto className="h-20 w-auto" arriba />
           </Link>
           <nav className="flex items-center gap-4 font-semibold">
             <Link href="/" className="hidden sm:inline">Ver catálogo</Link>

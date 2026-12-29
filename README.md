@@ -6,11 +6,26 @@ Catálogo web del emprendimiento **KM Together Forever – detalles que perduran
 |---|---|---|
 | **Catálogo** | ✅ Listo para publicar | `/` y `/producto/[id]` |
 | **POS del vendedor** | 🚧 En desarrollo (no enlazado desde el catálogo, no indexado) | `/pos` |
+| **Hoja de marca** | Logo, ícono, fotos de perfil y colores (no indexada) | `/marca` |
+
+La web usa **el logo original** y sus colores: dorado, rosa pastel, verde salvia, crema y café. Fuentes: Great Vibes para títulos (como “Together Forever”), Cinzel disponible para textos tipo lema, Fredoka para el texto.
+
+**Archivos del logo (SVG, para usar en cualquier tamaño):**
+
+| Archivo | Uso |
+|---|---|
+| `public/marca/logo-together-forever.svg` | Logo completo (maestro) |
+| `public/marca/emblema-together-forever.svg` | Solo aro, KM, flor y mariposa (perfil, sellos) |
+| `src/assets/marca/*.png`, `src/app/icon.png` | Exportados desde los SVG para la web (pesan menos) |
+
+Cómo se hizo: la imagen recibida (150 × 150 px) venía cortada a los lados. Se amplió 4×, se completaron la “T” de “Together” (con la curva y la cola de la “F” de “Forever”, misma caligrafía) y la “r” de “Forever” (con la “r” de “Together”), se quitó la línea del teléfono y se trazó en vector con una paleta tomada del propio logo (verdes, rosas y dorados por separado).
+
+> ⚠️ De muy cerca, los degradados dorados del SVG se ven en franjas por venir de una imagen pequeña. Si aparece el archivo original del diseño, usarlo para impresiones grandes.
 
 ## Tecnología
 
 - **Next.js 16** (App Router, Cache Components) + **React 19** + **TypeScript**
-- **Tailwind CSS 4** con los colores de la marca en `src/app/globals.css`
+- **Tailwind CSS 4** con los colores del logo en `src/app/globals.css`
 - **Vitest** (pruebas de reglas) y **Playwright** (pruebas en navegador con capturas)
 - **GitHub Actions**: corre todo en cada push y guarda las evidencias
 - Próximo: **Supabase** (base de datos, inicio de sesión, fotos) y publicación en **Netlify**
@@ -69,6 +84,9 @@ src/
       page.tsx             portada + catálogo + cómo pedir
       producto/[id]/       ficha de cada producto (20 páginas estáticas)
     pos/                   POS del vendedor
+    marca/                 hoja de marca (logo y colores)
+    icon.png               ícono de la pestaña (emblema del logo)
+  assets/marca/            logo original y emblema
     not-found.tsx          página 404
   components/              Logo, Catalogo, TarjetaProducto, FormularioPedido, pos/PanelPos
   lib/
@@ -79,7 +97,7 @@ src/
     demo.ts                pedidos de ejemplo
   proxy.ts                 404 real para productos que no existen
 public/productos/          una foto por producto
-public/marca/              logo actual y propuesta (SVG)
+public/marca/              logo en SVG (completo y emblema) y la imagen original como llegó
 tests/unit/                Vitest
 tests/e2e/                 Playwright
 evidencias/                capturas y resultados de pruebas

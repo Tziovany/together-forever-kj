@@ -8,8 +8,8 @@ export default function LayoutTienda({ children }: LayoutProps<"/">) {
     <>
       <header className="sticky top-0 z-10 border-b border-borde bg-crema/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
-          <Link href="/" aria-label="Inicio" className="block w-56 max-w-[60vw]">
-            <LogoCompleto className="w-full" />
+          <Link href="/" aria-label="Inicio" className="block">
+            <LogoCompleto className="h-20 w-auto" arriba />
           </Link>
           <nav className="flex items-center gap-5 font-semibold">
             <Link href="/#catalogo" className="hidden md:inline">Catálogo</Link>
@@ -26,7 +26,7 @@ export default function LayoutTienda({ children }: LayoutProps<"/">) {
           <span>© Together Forever · Detalles que perduran · Bogotá</span>
           <span>
             WhatsApp{" "}
-            <a href={enlaceSaludo} target="_blank" rel="noopener" className="text-amarillo underline">
+            <a href={enlaceSaludo} target="_blank" rel="noopener" className="text-dorado-claro underline">
               301 674 8224
             </a>
           </span>
