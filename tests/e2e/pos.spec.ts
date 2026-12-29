@@ -7,9 +7,19 @@ test.describe("POS del vendedor", () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   });
 
-  test("el botón Entrar llega deshabilitado hasta que carga la página (el PIN no termina en la URL)", async ({ request }) => {
+  test("el formulario de ingreso no llega en el HTML del servidor (el PIN no puede terminar en la URL)", async ({ request }) => {
     const html = await (await request.get("/pos")).text();
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Entrar<\/button>/);
+    expect(html).toContain("Cargando…");
+    expect(html).not.toContain('name="clave"');
+  });
+
+  test("menú del POS entre Pedidos y Productos", async ({ page }) => {
+    await page.goto("/pos?demo=1");
+    const menu = page.getByRole("navigation", { name: "Secciones del POS" });
+    await expect(menu.getByRole("link", { name: "Pedidos" })).toHaveAttribute("aria-current", "page");
+    await menu.getByRole("link", { name: "Productos" }).click();
+    await expect(page).toHaveURL(/\/pos\/productos$/);
+    await expect(page.getByRole("heading", { name: "Productos" })).toBeVisible();
   });
 
   test("PIN incorrecto bloquea y el correcto entra", async ({ page }) => {

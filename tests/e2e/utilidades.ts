@@ -15,6 +15,13 @@ export async function evidencia(page: Page, nombre: string, completa = true) {
       window.scrollTo(0, 0);
     });
     await page.waitForFunction(() => [...document.images].every((img) => img.complete && img.naturalWidth > 0));
+  } else {
+    // Solo las fotos que se ven en pantalla (las de más abajo no cargan hasta hacer scroll)
+    await page.waitForFunction(() =>
+      [...document.images]
+        .filter((img) => { const r = img.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; })
+        .every((img) => img.complete && img.naturalWidth > 0),
+    );
   }
   await page.screenshot({ path: `evidencias/${nombre}.png`, fullPage: completa });
 }

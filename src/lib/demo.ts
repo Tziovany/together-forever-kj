@@ -1,5 +1,5 @@
 // Pedidos de ejemplo (ficticios) para revisar el POS
-import { buscarProducto } from "./catalogo";
+import { buscarProducto, PRODUCTOS_BASE } from "./catalogo";
 import { cambiarEstado, fechaISO, nuevoPedido, type Estado, type Pedido } from "./pedidos";
 
 type Ejemplo = [cliente: string, telefono: string, productoId: string, cantidad: number, dias: number, localidad: string, estado: Estado, mensaje: string];
@@ -27,7 +27,7 @@ export function conEjemplos(existentes: Pedido[], ahora = new Date()): Pedido[] 
       direccion: `Calle ${20 + i * 7} # ${10 + i}-${30 + i}`,
       fechaEntrega: fechaISO(entrega),
     };
-    const r = nuevoPedido(datos, buscarProducto(productoId)!, pedidos, creado);
+    const r = nuevoPedido(datos, buscarProducto(productoId, PRODUCTOS_BASE)!, pedidos, creado);
     if (r.ok) pedidos = cambiarEstado([...pedidos, r.pedido], r.pedido.id, estado)!;
   });
   return pedidos;

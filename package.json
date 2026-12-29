@@ -10,10 +10,11 @@
     "lint": "eslint",
     "tipos": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test",
-    "evidencias": "vitest run --reporter=verbose > evidencias/01-pruebas-unitarias.txt && next build && playwright test --reporter=list > evidencias/09-pruebas-navegador.txt"
+    "test:e2e": "node scripts/pruebas-navegador.mjs",
+    "evidencias": "vitest run --reporter=verbose > evidencias/01-pruebas-unitarias.txt && node scripts/pruebas-navegador.mjs --reporter=list > evidencias/09-pruebas-navegador.txt"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"

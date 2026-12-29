@@ -2,11 +2,16 @@
  RUN  v5.1.2 C:/Users/Giovanny/Documents/develop/regalos-bogota-kj
 
  ✓ tests/unit/catalogo.test.ts > catálogo > formato de pesos colombianos 2ms
- ✓ tests/unit/catalogo.test.ts > catálogo > ids únicos, precios, categorías válidas y foto existente 4ms
+ ✓ tests/unit/catalogo.test.ts > catálogo > productos base: ids únicos, precios, categorías válidas, foto existente y sin descuento 4ms
  ✓ tests/unit/catalogo.test.ts > catálogo > filtros por categoría y búsqueda 1ms
  ✓ tests/unit/catalogo.test.ts > catálogo > relacionados son de la misma categoría y no incluyen el producto 0ms
- ✓ tests/unit/catalogo.test.ts > catálogo > enlace de WhatsApp por producto 0ms
+ ✓ tests/unit/catalogo.test.ts > catálogo > enlace de WhatsApp por producto usa el precio del día 0ms
  ✓ tests/unit/catalogo.test.ts > catálogo > producto inexistente 0ms
+ ✓ tests/unit/catalogo.test.ts > descuentos > sin descuento el precio no cambia 1ms
+ ✓ tests/unit/catalogo.test.ts > descuentos > descuento sin fecha de fin, redondeado a centenas 0ms
+ ✓ tests/unit/catalogo.test.ts > descuentos > vigente hasta el último día incluido y vencido después 0ms
+ ✓ tests/unit/catalogo.test.ts > descuentos > producto para el catálogo trae precio final y anterior 0ms
+ ✓ tests/unit/catalogo.test.ts > descuentos > la fecha de hoy es la de Bogotá, no la del servidor 14ms
  ✓ tests/unit/pedidos.test.ts > validación > pedido válido no tiene errores 2ms
  ✓ tests/unit/pedidos.test.ts > validación > rechaza celular inválido, fecha pasada y cantidad fuera de rango 0ms
  ✓ tests/unit/pedidos.test.ts > validación > formulario vacío: 7 campos obligatorios 1ms
@@ -22,9 +27,16 @@
  ✓ tests/unit/pedidos.test.ts > salidas > enlace de WhatsApp con el pedido 0ms
  ✓ tests/unit/pedidos.test.ts > salidas > CSV escapa comillas 0ms
  ✓ tests/unit/pedidos.test.ts > salidas > el sitio arranca en modo catálogo (pedidos en línea apagados) 0ms
+ ✓ tests/unit/gestion.test.ts > dirección del producto > slug sin tildes, eñes ni símbolos 2ms
+ ✓ tests/unit/gestion.test.ts > dirección del producto > id único agrega -2, -3 si el nombre ya existe 0ms
+ ✓ tests/unit/gestion.test.ts > validación del producto > producto válido: precio con puntos, ocasiones limpias y sin repetir 1ms
+ ✓ tests/unit/gestion.test.ts > validación del producto > sin descuento se borra la fecha de fin 0ms
+ ✓ tests/unit/gestion.test.ts > validación del producto > errores: nombre corto, sin categoría, precio y descuento fuera de rango 0ms
+ ✓ tests/unit/gestion.test.ts > validación del producto > rechaza categoría inventada, fecha inválida y más de 8 ocasiones 0ms
+ ✓ tests/unit/gestion.test.ts > filas de Supabase > producto -> fila -> producto queda igual 0ms
 
- Test Files  2 passed (2)
-      Tests  21 passed (21)
-   Start at  09:22:54
-   Duration  417ms (transform 52%, import 28%, tests 13%, worker 7%)
+ Test Files  3 passed (3)
+      Tests  33 passed (33)
+   Start at  10:27:40
+   Duration  319ms (import 55%, transform 19%, tests 18%, worker 8%)
 

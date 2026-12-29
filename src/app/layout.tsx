@@ -8,7 +8,8 @@ const cinzel = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], weight: [
 const greatVibes = Great_Vibes({ variable: "--font-great-vibes", subsets: ["latin"], weight: "400" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITIO_URL ?? "http://localhost:3000"),
+  // || y no ??: en Docker la variable puede llegar vacía
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITIO_URL || "http://localhost:3000"),
   title: {
     default: "Together Forever · Detalles en Bogotá",
     template: "%s · Together Forever",

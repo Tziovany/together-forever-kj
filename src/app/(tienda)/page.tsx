@@ -1,7 +1,9 @@
 import Image from "next/image";
 import { Catalogo } from "@/components/Catalogo";
-import { buscarProducto, enlaceSaludo } from "@/lib/catalogo";
+import { enlaceSaludo } from "@/lib/catalogo";
+import { obtenerProductos } from "@/lib/productos";
 
+// Fotos de la portada: estos productos si siguen en el catálogo; si no, los primeros
 const DESTACADOS = ["cuadro-corazon-universos", "ramo-corazon-peluche", "oso-rosas-caja"];
 
 const PASOS = [
@@ -11,7 +13,13 @@ const PASOS = [
   ["Lo recibes", "Lo entregamos en tu localidad de Bogotá."],
 ];
 
-export default function Inicio() {
+export default async function Inicio() {
+  const productos = await obtenerProductos();
+  const destacados = [
+    ...DESTACADOS.map((id) => productos.find((p) => p.id === id)).filter((p) => p !== undefined),
+    ...productos.filter((p) => !DESTACADOS.includes(p.id)),
+  ].slice(0, 3);
+
   return (
     <>
       <section className="mx-auto grid max-w-6xl items-center gap-7 px-4 pt-10 pb-6 lg:grid-cols-[1.1fr_1fr]">
@@ -33,10 +41,9 @@ export default function Inicio() {
           </div>
         </div>
         <div className="grid grid-cols-3 gap-2.5">
-          {DESTACADOS.map((id, i) => {
-            const p = buscarProducto(id)!;
+          {destacados.map((p, i) => {
             return (
-              <div key={id} className={`relative aspect-[3/4] overflow-hidden rounded-2xl ${i === 1 ? "translate-y-4" : ""}`}>
+              <div key={p.id} className={`relative aspect-[3/4] overflow-hidden rounded-2xl ${i === 1 ? "translate-y-4" : ""}`}>
                 <Image src={p.foto} alt={p.nombre} fill loading="eager" sizes="(min-width: 1024px) 170px, 30vw" className="object-cover" />
               </div>
             );
@@ -46,7 +53,7 @@ export default function Inicio() {
 
       <section id="catalogo" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-8">
         <h2 className="titulo mb-3">Catálogo</h2>
-        <Catalogo />
+        <Catalogo productos={productos} />
       </section>
 
       <section id="como-pedir" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-8">

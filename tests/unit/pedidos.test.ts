@@ -1,11 +1,11 @@
 import { describe, expect, test } from "vitest";
-import { buscarProducto, WHATSAPP } from "@/lib/catalogo";
+import { buscarProducto, PRODUCTOS_BASE, WHATSAPP } from "@/lib/catalogo";
 import { config } from "@/lib/config";
 import { conEjemplos } from "@/lib/demo";
 import { cambiarEstado, enlaceWhatsApp, fechaISO, nuevoPedido, ordenarRecientes, parsearPedidos, pedidosACSV, resumen, validarPedido, type Pedido } from "@/lib/pedidos";
 
 const HOY = new Date(2026, 11, 28, 10, 0);
-const cuadro = buscarProducto("cuadro-novia")!;
+const cuadro = buscarProducto("cuadro-novia", PRODUCTOS_BASE)!;
 const valido = {
   cliente: "Laura Gómez", telefono: "310 111 2233", productoId: "cuadro-novia", cantidad: "2",
   fechaEntrega: "2026-12-30", localidad: "Suba", direccion: "Calle 145 # 50-20", mensaje: "Laura y Andrés",

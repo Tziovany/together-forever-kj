@@ -1,0 +1,23 @@
+# Dependencias y compilaciones locales (se instalan y compilan dentro de la imagen)
+node_modules
+.next
+tsconfig.tsbuildinfo
+next-env.d.ts
+
+# Variables locales: en Docker se pasan como --build-arg / variables de entorno
+.env*
+
+# No se necesitan para compilar ni para ejecutar
+.git
+.github
+.claude
+evidencias
+test-results
+playwright-report
+tests
+scripts
+supabase
+*.md
+Dockerfile
+docker-compose.yml
+.dockerignore

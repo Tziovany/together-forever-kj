@@ -1,0 +1,17 @@
+# Together Forever con Docker Compose.
+# Usa las variables de .env.local:
+#   docker compose --env-file .env.local up --build -d
+# Sin --env-file arranca en modo demostración (sin Supabase).
+services:
+  web:
+    image: together-forever
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-}
+        NEXT_PUBLIC_SITIO_URL: ${NEXT_PUBLIC_SITIO_URL:-http://localhost:3000}
+        NEXT_PUBLIC_PEDIDOS_EN_LINEA: ${NEXT_PUBLIC_PEDIDOS_EN_LINEA:-false}
+    ports:
+      - "${PUERTO:-3000}:3000"
+    restart: unless-stopped

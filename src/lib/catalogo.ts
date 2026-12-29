@@ -1,5 +1,6 @@
-// Catálogo de detalles. Los precios son de referencia: ajústalos aquí.
-// Más adelante estos datos vendrán de la base de datos y se editarán desde el POS.
+// Catálogo de detalles: tipos, reglas de precio y los productos de base.
+// Con Supabase configurado los productos se leen de la base (src/lib/productos.ts) y se editan desde el POS;
+// PRODUCTOS_BASE es la carga inicial (supabase/esquema.sql) y el respaldo cuando no hay base de datos.
 
 export const WHATSAPP = "573016748224";
 
@@ -10,9 +11,12 @@ export interface Producto {
   nombre: string;
   categoria: Categoria;
   precio: number;
+  descuento: number; // porcentaje, 0 = sin descuento
+  descuentoHasta: string | null; // AAAA-MM-DD inclusive; null = sin fecha de fin
   ocasiones: string[];
   descripcion: string;
   foto: string;
+  visible: boolean;
 }
 
 export const CATEGORIAS: { id: Categoria | "todos"; nombre: string }[] = [
@@ -23,7 +27,7 @@ export const CATEGORIAS: { id: Categoria | "todos"; nombre: string }[] = [
   { id: "cajas", nombre: "Cajas sorpresa" },
 ];
 
-type DatosProducto = Omit<Producto, "foto">;
+type DatosProducto = Pick<Producto, "id" | "nombre" | "categoria" | "precio" | "ocasiones" | "descripcion">;
 
 const DATOS: DatosProducto[] = [
   { id: "cuadro-novia", nombre: "Cuadro LED “¿Quieres ser mi novia?”", categoria: "cuadros", precio: 95000, ocasiones: ["amor", "pedida"], descripcion: "Collage de fotos en blanco y negro con mensaje personalizado y luces cálidas." },
@@ -48,7 +52,39 @@ const DATOS: DatosProducto[] = [
   { id: "cuadro-led-pareja", nombre: "Cuadro LED pareja con nombres", categoria: "cuadros", precio: 95000, ocasiones: ["amor", "aniversario"], descripcion: "Foto principal, collage, frase y nombres con corazón." },
 ];
 
-export const PRODUCTOS: Producto[] = DATOS.map((p) => ({ ...p, foto: `/productos/${p.id}.webp` }));
+export const PRODUCTOS_BASE: Producto[] = DATOS.map((p) => ({
+  ...p,
+  foto: `/productos/${p.id}.webp`,
+  descuento: 0,
+  descuentoHasta: null,
+  visible: true,
+}));
+
+// Producto listo para mostrar: con el precio del día ya calculado
+export interface ProductoCatalogo extends Producto {
+  precioFinal: number;
+  precioAntes: number | null; // precio sin descuento, solo si hay descuento vigente
+}
+
+// Fecha AAAA-MM-DD en Bogotá, aunque el servidor esté en otra zona horaria
+export function hoyBogota(d: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(d);
+}
+
+// Precio con el descuento vigente, redondeado a centenas. hoy: AAAA-MM-DD (fecha local de Bogotá)
+export function precioActual(p: Pick<Producto, "precio" | "descuento" | "descuentoHasta">, hoy: string) {
+  const vigente = p.descuento > 0 && (!p.descuentoHasta || p.descuentoHasta >= hoy);
+  return {
+    final: vigente ? Math.round((p.precio * (100 - p.descuento)) / 10000) * 100 : p.precio,
+    antes: vigente ? p.precio : null,
+    vigente,
+  };
+}
+
+export function paraCatalogo(p: Producto, hoy: string): ProductoCatalogo {
+  const { final, antes } = precioActual(p, hoy);
+  return { ...p, precioFinal: final, precioAntes: antes };
+}
 
 // Localidades de Bogotá para la entrega
 export const LOCALIDADES = [
@@ -65,26 +101,26 @@ export function nombreCategoria(id: Categoria): string {
   return CATEGORIAS.find((c) => c.id === id)!.nombre;
 }
 
-export function buscarProducto(id: string): Producto | null {
-  return PRODUCTOS.find((p) => p.id === id) ?? null;
+export function buscarProducto<T extends Producto>(id: string, lista: T[]): T | null {
+  return lista.find((p) => p.id === id) ?? null;
 }
 
-export function filtrar(categoria: string, texto: string): Producto[] {
+export function filtrar<T extends Producto>(lista: T[], categoria: string, texto: string): T[] {
   const t = texto.trim().toLowerCase();
-  return PRODUCTOS.filter(
+  return lista.filter(
     (p) =>
       (categoria === "todos" || p.categoria === categoria) &&
       (!t || [p.nombre, p.descripcion, ...p.ocasiones].join(" ").toLowerCase().includes(t)),
   );
 }
 
-export function relacionados(producto: Producto, cantidad = 4): Producto[] {
-  return PRODUCTOS.filter((p) => p.categoria === producto.categoria && p.id !== producto.id).slice(0, cantidad);
+export function relacionados<T extends Producto>(lista: T[], producto: Producto, cantidad = 4): T[] {
+  return lista.filter((p) => p.categoria === producto.categoria && p.id !== producto.id).slice(0, cantidad);
 }
 
 // Enlace para pedir un detalle del catálogo por WhatsApp
-export function enlaceProducto(producto: Producto): string {
-  const texto = `Hola 💖 Vi en el catálogo "${producto.nombre}" (desde ${formatoPesos(producto.precio)}) y quiero pedirlo.`;
+export function enlaceProducto(producto: ProductoCatalogo): string {
+  const texto = `Hola 💖 Vi en el catálogo "${producto.nombre}" (desde ${formatoPesos(producto.precioFinal)}) y quiero pedirlo.`;
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
 }
 

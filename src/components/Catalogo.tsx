@@ -1,12 +1,12 @@
 "use client";
 import { useState } from "react";
-import { CATEGORIAS, filtrar } from "@/lib/catalogo";
+import { CATEGORIAS, filtrar, type ProductoCatalogo } from "@/lib/catalogo";
 import { TarjetaProducto } from "./TarjetaProducto";
 
-export function Catalogo() {
+export function Catalogo({ productos }: { productos: ProductoCatalogo[] }) {
   const [categoria, setCategoria] = useState("todos");
   const [texto, setTexto] = useState("");
-  const lista = filtrar(categoria, texto);
+  const lista = filtrar(productos, categoria, texto);
 
   return (
     <>

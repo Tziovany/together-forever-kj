@@ -1,68 +1,9 @@
 "use client";
-// POS del vendedor: pedidos, estados y ventas.
-// En desarrollo: el PIN vive en el navegador, así que NO es seguridad real. Se reemplaza por Supabase Auth.
-import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { LogoCompleto, LogoIcono } from "@/components/Logo";
+// POS: pedidos, estados y ventas. La sesión y el encabezado están en MarcoPos.
+import { useEffect, useState } from "react";
 import { formatoPesos } from "@/lib/catalogo";
 import { ESTADOS, fechaISO, pedidosACSV, resumen, type Estado } from "@/lib/pedidos";
-import { useHidratado } from "@/lib/useHidratado";
 import { usePedidos } from "@/lib/usePedidos";
-
-const PIN_DEMO = "1234";
-const CLAVE_SESION = "km_sesion";
-const EVENTO_SESION = "km-sesion";
-
-function suscribirSesion(aviso: () => void) {
-  window.addEventListener(EVENTO_SESION, aviso);
-  return () => window.removeEventListener(EVENTO_SESION, aviso);
-}
-
-function cambiarSesion(activa: boolean) {
-  if (activa) sessionStorage.setItem(CLAVE_SESION, "1");
-  else sessionStorage.removeItem(CLAVE_SESION);
-  window.dispatchEvent(new Event(EVENTO_SESION));
-}
-
-export function PanelPos() {
-  const sesion = useSyncExternalStore(suscribirSesion, () => sessionStorage.getItem(CLAVE_SESION) === "1", () => false);
-  const { cargarEjemplos } = usePedidos();
-
-  // ?demo=1 carga ejemplos y entra directo (para revisar el POS y tomar capturas)
-  useEffect(() => {
-    if (!new URLSearchParams(location.search).has("demo")) return;
-    if (!localStorage.getItem("km_pedidos")) cargarEjemplos();
-    cambiarSesion(true);
-  }, [cargarEjemplos]);
-
-  return sesion ? <Panel /> : <Ingreso />;
-}
-
-function Ingreso() {
-  const [error, setError] = useState(false);
-  const hidratado = useHidratado();
-
-  function entrar(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const pin = new FormData(e.currentTarget).get("pin");
-    if (pin === PIN_DEMO) cambiarSesion(true);
-    else setError(true);
-  }
-
-  return (
-    <section className="tarjeta mx-auto my-[10vh] max-w-sm p-7 text-center">
-      <LogoIcono className="mx-auto w-28" />
-      <h1 className="titulo my-2">POS del vendedor</h1>
-      <form onSubmit={entrar}>
-        <input name="pin" type="password" inputMode="numeric" maxLength={4} placeholder="PIN" aria-label="PIN" autoComplete="off"
-          className="campo my-3 w-full text-center text-2xl tracking-[6px]" />
-        <button disabled={!hidratado} className="btn-primario w-full cursor-pointer disabled:opacity-60">Entrar</button>
-        {error && <p className="mt-3 rounded-xl bg-red-50 p-2 text-red-700" role="alert">PIN incorrecto</p>}
-      </form>
-      <p className="mt-3 text-sm text-suave">En desarrollo: el PIN de prueba es 1234.</p>
-    </section>
-  );
-}
 
 const COLOR_ESTADO: Record<Estado, string> = {
   nuevo: "bg-amber-50",
@@ -72,8 +13,14 @@ const COLOR_ESTADO: Record<Estado, string> = {
   cancelado: "bg-gray-100 text-gray-500",
 };
 
-function Panel() {
+export function PanelPedidos() {
   const { pedidos, actualizarEstado, cargarEjemplos, borrarTodo } = usePedidos();
+
+  // ?demo=1 carga pedidos de ejemplo si no hay ninguno (para revisar el POS y tomar capturas)
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has("demo") && !localStorage.getItem("km_pedidos")) cargarEjemplos();
+  }, [cargarEjemplos]);
+
   const [filtro, setFiltro] = useState("todos");
   const r = resumen(pedidos);
   const visibles = pedidos.filter((p) => filtro === "todos" || p.estado === filtro);
@@ -97,18 +44,6 @@ function Panel() {
 
   return (
     <>
-      <header className="sticky top-0 z-10 border-b border-borde bg-crema/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
-          <Link href="/" aria-label="Ver catálogo" className="block">
-            <LogoCompleto className="h-20 w-auto" arriba />
-          </Link>
-          <nav className="flex items-center gap-4 font-semibold">
-            <Link href="/" className="hidden sm:inline">Ver catálogo</Link>
-            <button onClick={() => cambiarSesion(false)} className="btn-suave cursor-pointer px-3.5 py-1.5 text-sm">Salir</button>
-          </nav>
-        </div>
-      </header>
-
       <main className="mx-auto max-w-6xl px-4 py-8">
         <h1 className="titulo mb-3">Resumen del negocio</h1>
         <p className="mb-5 rounded-xl bg-amber-50 px-3.5 py-2.5">🚧 POS en desarrollo: por ahora los pedidos se guardan solo en este navegador.</p>

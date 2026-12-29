@@ -50,3 +50,50 @@ jobs:
             evidencias/
             playwright-report/
           retention-days: 30
+
+  # Construye la imagen de Docker (modo demostración, sin secretos) y la prueba arrancada
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Construir imagen
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: together-forever:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Arrancar contenedor
+        run: docker run -d --name web -p 3000:3000 together-forever:ci
+
+      - name: Esperar a que esté sano
+        run: |
+          for i in $(seq 1 30); do
+            estado=$(docker inspect -f '{{.State.Health.Status}}' web)
+            echo "salud: $estado"
+            [ "$estado" = "healthy" ] && exit 0
+            sleep 3
+          done
+          exit 1
+
+      - name: Revisar páginas
+        run: |
+          revisar() { codigo=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:3000$1"); echo "$1 -> $codigo"; [ "$codigo" = "$2" ]; }
+          revisar / 200
+          revisar /producto/ramo-amarillo 200
+          revisar /producto/no-existe 404
+          revisar /pos/productos 200
+          revisar "/_next/image?url=%2Fproductos%2Framo-amarillo.webp&w=640&q=75" 200
+          revisar /icon.png 200
+          docker image ls together-forever:ci --format 'Tamaño de la imagen: {{.Size}}'
+          docker exec web id
+
+      - name: Registros del contenedor
+        if: always()
+        run: docker logs web

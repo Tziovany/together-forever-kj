@@ -1,7 +1,7 @@
 "use client";
 // Formulario de pedido en línea. Solo se muestra cuando config.pedidosEnLinea está encendido.
 import { useState } from "react";
-import { formatoPesos, LOCALIDADES, WHATSAPP, type Producto } from "@/lib/catalogo";
+import { formatoPesos, LOCALIDADES, WHATSAPP, type ProductoCatalogo } from "@/lib/catalogo";
 import { enlaceWhatsApp, fechaISO, type DatosPedido, type Pedido } from "@/lib/pedidos";
 import { useHidratado } from "@/lib/useHidratado";
 import { usePedidos } from "@/lib/usePedidos";
@@ -12,7 +12,7 @@ function mañana() {
   return fechaISO(d);
 }
 
-export function FormularioPedido({ producto }: { producto: Producto }) {
+export function FormularioPedido({ producto }: { producto: ProductoCatalogo }) {
   const { crear } = usePedidos();
   const hidratado = useHidratado();
   const [cantidad, setCantidad] = useState(1);
@@ -22,7 +22,8 @@ export function FormularioPedido({ producto }: { producto: Producto }) {
   function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const datos = Object.fromEntries(new FormData(e.currentTarget)) as DatosPedido;
-    const r = crear(datos, producto);
+    // El pedido se cobra al precio del día (con el descuento vigente)
+    const r = crear(datos, { ...producto, precio: producto.precioFinal });
     if (r.ok) setPedido(r.pedido);
     else setErrores(r.errores);
   }
@@ -87,7 +88,7 @@ export function FormularioPedido({ producto }: { producto: Producto }) {
       )}
       <p className="col-span-2 flex justify-between text-lg">
         <span>Total</span>
-        <strong>{formatoPesos(producto.precio * Math.max(1, cantidad || 1))}</strong>
+        <strong>{formatoPesos(producto.precioFinal * Math.max(1, cantidad || 1))}</strong>
       </p>
       <button type="submit" disabled={!hidratado} className="btn-primario col-span-2 cursor-pointer disabled:opacity-60">Confirmar pedido</button>
     </form>

@@ -1,13 +1,13 @@
-# Evidencias de pruebas · Migración a Next.js · 28/12/2026
+# Evidencias de pruebas
 
-Se regeneran con `pnpm evidencias` y en cada push en GitHub Actions.
+Se regeneran con `pnpm evidencias` y en cada push en GitHub Actions. Las pruebas en navegador corren en **modo demostración** (sin Supabase), así nunca tocan la base real.
 
-## Resultados
+## Resultados · Gestor de productos · 29/12/2026
 
 | Archivo | Resultado |
 |---|---|
-| `01-pruebas-unitarias.txt` | **21/21** (Vitest): catálogo, validación, pedidos, estados, ventas, CSV, WhatsApp, modo catálogo |
-| `09-pruebas-navegador.txt` | **16/16** (Playwright sobre la versión de producción) |
+| `01-pruebas-unitarias.txt` | **33/33** (Vitest): catálogo, descuentos (vigencia, redondeo, fecha de Bogotá), validación de productos, dirección desde el nombre, filas de Supabase, pedidos, ventas, CSV, WhatsApp |
+| `09-pruebas-navegador.txt` | **23/23** (Playwright sobre la versión de producción) |
 
 ## Capturas
 
@@ -21,24 +21,40 @@ Se regeneran con `pnpm evidencias` y en cada push en GitHub Actions.
 | `07-pos-pedidos-escritorio.png` | POS con pedidos de ejemplo |
 | `08-pos-celular.png` | POS en celular |
 | `10-marca-logo.png` | Hoja de marca: logo original, emblema, fotos de perfil y colores tomados del logo |
+| `11-gestor-productos.png` | Gestor de productos con búsqueda |
+| `12-gestor-nuevo-producto.png` | Nuevo producto con foto, descuento del 10 % y vista previa del precio |
+| `13-gestor-celular.png` | Gestor en celular |
 
-## Hallazgos durante las pruebas
+## Qué prueban las pruebas del gestor (modo demostración)
+
+| Prueba | Resultado |
+|---|---|
+| Lista de 20 productos, aviso de modo demostración y búsqueda | ✔ |
+| Producto incompleto: no se guarda y muestra los errores (nombre, categoría, foto) | ✔ |
+| Crear con foto y 10 % de descuento: aparece con `$67.500` y `-10%` | ✔ |
+| Editar precio a $80.000 y quitar el descuento | ✔ |
+| Ocultar, filtrar ocultos y volver a mostrar | ✔ |
+| Los cambios siguen al recargar | ✔ |
+| Eliminar con confirmación; cancelar la confirmación no elimina | ✔ |
+| Filtro “Con descuento”: 25 % sobre $95.000 = `$71.300` | ✔ |
+| En celular no hay desbordes | ✔ |
+| El formulario de ingreso no viaja en el HTML del servidor | ✔ |
+
+## Con Supabase (revisión fuera de las pruebas automáticas)
+
+| Revisión | Resultado |
+|---|---|
+| Escribir en `productos` sin sesión | ✔ Rechazado (401) |
+| Leer productos visibles sin sesión | ✔ 20 productos |
+| Editar, eliminar, ver vendedores o subir fotos sin sesión | ✔ Rechazado; los datos no cambian |
+| Compilar y abrir la web con Supabase | ✔ Catálogo con los 20 productos de la base; producto inexistente responde 404; el POS pide correo y contraseña |
+| Ingreso del vendedor, crear/editar/eliminar en la base real | Lo prueba el vendedor con su cuenta (las pruebas automáticas no usan credenciales reales) |
+
+## Hallazgos anteriores
 
 | Hallazgo | Causa | Solución |
 |---|---|---|
-| Producto inexistente respondía **200** la primera vez | Con Cache Components, Next.js envía la página antes de saber si el producto existe (queda con `noindex`, pero no es un 404 real) | `src/proxy.ts` revisa el producto antes y responde **404**. Prueba repetida 3 veces en frío tras compilar: pasa |
-| Si se enviaba un formulario **antes de que cargara la página**, el navegador ponía los datos en la URL (`/pos?pin=…`) | El formulario aún no estaba controlado por React | Botón de envío deshabilitado hasta que la página carga (`useHidratado`). Prueba: el HTML del servidor trae `Entrar` deshabilitado |
-| Prueba del PIN fallaba | Next.js agrega su propio `role="alert"`; el error estaba en la prueba | Se busca la alerta por su texto |
-| `vitest` no instalaba | La plantilla traía tipos de Node 20 y el equipo usa Node 24 | `@types/node@24` |
-
-## Prueba manual con pedidos en línea encendidos
-
-Compilado con `NEXT_PUBLIC_PEDIDOS_EN_LINEA=true` y revisado en el navegador:
-
-| Paso | Resultado |
-|---|---|
-| Ficha de “Oso de rosas en caja acrílica” | ✔ Muestra el formulario en lugar del botón de WhatsApp |
-| Cantidad 2 | ✔ Total $240.000 |
-| Enviar sin localidad ni dirección | ✔ Muestra los 2 errores y no guarda |
-| Completar y enviar | ✔ Pedido `KM-0001` con botón para enviar fotos por WhatsApp |
-| Entrar al POS | ✔ Aparece `KM-0001 · Ana Prueba · ×2` como pedido nuevo; la URL queda limpia |
+| Producto inexistente respondía **200** la primera vez | Con Cache Components, Next.js envía la página antes de saber si el producto existe | `src/proxy.ts` revisa el producto antes (en Supabase o en los productos de base) y responde **404** |
+| Datos de formularios en la URL si se enviaban antes de cargar la página | El formulario aún no estaba controlado por React | El ingreso al POS no se muestra hasta que la página carga; el formulario de pedido tiene el botón deshabilitado hasta entonces |
+| Pruebas con `role="alert"` ambiguo | Next.js agrega su propio `role="alert"` | Se busca la alerta por su texto |
+| La plantilla no aceptaba pruebas con Node 24 | Traía tipos de Node 20 | `@types/node@24` |
