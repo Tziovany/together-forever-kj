@@ -50,3 +50,28 @@ body {
 @utility campo {
   @apply rounded-xl border border-borde bg-white px-3 py-2.5 outline-salvia focus:outline-2;
 }
+
+/* Animaciones suaves de la portada (se desactivan si la persona pidió menos movimiento) */
+@theme {
+  --animate-caer: caer 14s linear infinite;
+  --animate-girar: girar 24s linear infinite;
+  --animate-cinta: cinta 40s linear infinite;
+  --animate-mecer: mecer 6s ease-in-out infinite;
+
+  @keyframes caer {
+    0% { transform: translate(0, -10vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.9; }
+    90% { opacity: 0.9; }
+    100% { transform: translate(8vw, 105vh) rotate(320deg); opacity: 0; }
+  }
+  @keyframes girar {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes cinta {
+    to { transform: translateX(-50%); }
+  }
+  @keyframes mecer {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-8px) rotate(3deg); }
+  }
+}

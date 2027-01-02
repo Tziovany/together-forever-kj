@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BarraSuperior } from "@/components/BarraSuperior";
 import { LogoCompleto } from "@/components/Logo";
 import { IconoWhatsApp } from "@/components/IconoWhatsApp";
 import { enlaceSaludo } from "@/lib/catalogo";
@@ -6,8 +7,8 @@ import { enlaceSaludo } from "@/lib/catalogo";
 export default function LayoutTienda({ children }: LayoutProps<"/">) {
   return (
     <>
-      <header className="sticky top-0 z-10 border-b border-borde bg-crema/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
+      <BarraSuperior>
+        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-3 px-4">
           <Link href="/" aria-label="Inicio" className="block">
             <LogoCompleto className="h-20 w-auto" arriba />
           </Link>
@@ -17,7 +18,7 @@ export default function LayoutTienda({ children }: LayoutProps<"/">) {
             <Link href="/#catalogo" className="btn-primario px-4 py-1.5 text-sm">Ver detalles</Link>
           </nav>
         </div>
-      </header>
+      </BarraSuperior>
 
       <main>{children}</main>
 
