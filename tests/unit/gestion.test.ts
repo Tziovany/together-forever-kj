@@ -57,9 +57,15 @@ describe("validación del producto", () => {
 
 describe("filas de Supabase", () => {
   test("producto -> fila -> producto queda igual", () => {
-    const p = { ...PRODUCTOS_BASE[0], descuento: 20, descuentoHasta: "2027-02-14" };
+    const p = { ...PRODUCTOS_BASE[0], descuento: 20, descuentoHasta: "2027-02-14", galeria: ["/a.webp", "/b.webp"] };
     const fila = aFila(p);
     expect(fila.descuento_hasta).toBe("2027-02-14");
     expect(desdeFila({ ...fila, orden: 0 })).toEqual(p);
+  });
+
+  test("fila sin galería (base sin actualizar) queda con galería vacía", () => {
+    const fila = { ...aFila(PRODUCTOS_BASE[0]), orden: 0 };
+    delete fila.galeria;
+    expect(desdeFila(fila).galeria).toEqual([]);
   });
 });

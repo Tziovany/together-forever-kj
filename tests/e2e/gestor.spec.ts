@@ -100,6 +100,23 @@ test.describe("gestor de productos", () => {
     await expect(page.getByTestId("fila-producto")).toContainText("$71.300"); // 95.000 - 25 % = 71.250 -> 71.300
   });
 
+  test("fotos extra para la ficha: agregar varias, quitar y guardar", async ({ page }) => {
+    await abrirGestor(page);
+    await page.getByRole("button", { name: "Editar Ramo de rosas amarillas" }).click();
+    const galeria = page.getByTestId("galeria-formulario");
+    await page.getByLabel("Más fotos del producto").setInputFiles(["public/productos/ramo-gato.webp", "public/productos/ramo-elefante.webp"]);
+    await expect(galeria.getByRole("img")).toHaveCount(2);
+    await page.getByRole("button", { name: "Quitar foto extra 1" }).click();
+    await expect(galeria.getByRole("img")).toHaveCount(1);
+    await page.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(page.getByRole("status")).toContainText("guardado");
+    await expect(fila(page, "Ramo de rosas amarillas")).toContainText("+1 foto");
+
+    // Siguen al volver a editar
+    await page.getByRole("button", { name: "Editar Ramo de rosas amarillas" }).click();
+    await expect(page.getByTestId("galeria-formulario").getByRole("img")).toHaveCount(1);
+  });
+
   test.describe("en celular", () => {
     test.use({ viewport: CELULAR, isMobile: true, hasTouch: true });
 

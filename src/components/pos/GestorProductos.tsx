@@ -2,13 +2,15 @@
 // Gestor de productos del POS: crear, editar, ocultar, eliminar y poner descuentos.
 import { useCallback, useEffect, useState } from "react";
 import { refrescarCatalogo } from "@/app/pos/acciones";
-import { CATEGORIAS, filtrar, formatoPesos, hoyBogota, nombreCategoria, precioActual, type Producto } from "@/lib/catalogo";
+import { CATEGORIAS, filtrar, formatoPesos, hoyBogota, MAX_FOTOS_GALERIA, nombreCategoria, precioActual, type Producto } from "@/lib/catalogo";
 import { idUnico, validarProducto } from "@/lib/gestion";
 import { errorDeFoto, repositorio, TIPOS_FOTO } from "@/lib/repositorio";
+import { Cinta, TituloEtiqueta } from "@/components/Recorte";
 import { useSesionPos } from "./MarcoPos";
 
 type Filtro = "todos" | "visibles" | "ocultos" | "descuento";
 type Edicion = { modo: "nuevo" } | { modo: "editar"; producto: Producto } | null;
+type FotoGaleria = { url: string; archivo?: File }; // archivo: foto nueva que aún no se ha subido
 
 export function GestorProductos() {
   const sesion = useSesionPos();
@@ -64,15 +66,17 @@ export function GestorProductos() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h1 className="titulo mr-auto">Productos</h1>
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <div className="mr-auto">
+          <TituloEtiqueta como="h1" chico>Productos</TituloEtiqueta>
+        </div>
         <button onClick={() => { setAviso(null); setEdicion({ modo: "nuevo" }); }} className="btn-primario cursor-pointer">
           + Nuevo producto
         </button>
       </div>
 
       {repositorio.demo && (
-        <p className="mb-4 rounded-xl bg-amber-50 px-3.5 py-2.5">
+        <p className="nota mb-4">
           🚧 Modo demostración: los cambios se guardan solo en este navegador y no se ven en el catálogo público.
         </p>
       )}
@@ -86,16 +90,17 @@ export function GestorProductos() {
           existentes={(productos ?? []).map((p) => p.id)}
           hoy={hoy}
           onCancelar={() => setEdicion(null)}
-          onGuardar={(p, fotoAnterior) =>
+          onGuardar={(p) =>
             ejecutar(
-              () => (edicion.modo === "nuevo" ? repositorio.crear(p) : repositorio.actualizar(p, fotoAnterior)),
+              () => (edicion.modo === "nuevo" ? repositorio.crear(p) : repositorio.actualizar(p, edicion.producto)),
               edicion.modo === "nuevo" ? `“${p.nombre}” creado` : `“${p.nombre}” guardado`,
             )
           }
         />
       )}
 
-      <section className="tarjeta p-4.5">
+      <section className="tarjeta relative p-4.5 pt-6">
+        <Cinta className="left-8 w-24 -rotate-3" />
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <input type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar producto…" aria-label="Buscar producto"
             className="campo mr-auto w-full max-w-xs py-1.5" />
@@ -119,7 +124,7 @@ export function GestorProductos() {
               return (
                 <li key={p.id} className="flex flex-wrap items-center gap-3 py-3" data-testid="fila-producto">
                   {/* eslint-disable-next-line @next/next/no-img-element -- vista previa: puede ser una foto recién subida o en modo demo */}
-                  <img src={p.foto} alt="" className={`size-16 shrink-0 rounded-xl object-cover ${p.visible ? "" : "opacity-40 grayscale"}`} />
+                  <img src={p.foto} alt="" className={`size-16 shrink-0 rounded-xl border-[3px] border-white object-cover shadow-[3px_3px_0_rgb(180_90_117/0.35)] ${p.visible ? "" : "opacity-40 grayscale"}`} />
                   <div className="min-w-48 flex-1">
                     <p className="font-semibold">{p.nombre}</p>
                     <p className="text-sm text-suave">
@@ -138,6 +143,7 @@ export function GestorProductos() {
                       )}
                       {p.descuento > 0 && !precio.vigente && <span className="ml-2 text-xs">(descuento vencido)</span>}
                       {!p.visible && <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs">Oculto</span>}
+                      {p.galeria.length > 0 && <span className="ml-2 text-xs">📷 +{p.galeria.length} {p.galeria.length === 1 ? "foto" : "fotos"}</span>}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -173,7 +179,7 @@ function FormularioProducto({ inicial, existentes, hoy, onCancelar, onGuardar }:
   existentes: string[];
   hoy: string;
   onCancelar: () => void;
-  onGuardar: (p: Producto, fotoAnterior?: string) => Promise<void>;
+  onGuardar: (p: Producto) => Promise<void>;
 }) {
   const [errores, setErrores] = useState<string[]>([]);
   const [guardando, setGuardando] = useState(false);
@@ -182,6 +188,7 @@ function FormularioProducto({ inicial, existentes, hoy, onCancelar, onGuardar }:
   const [precio, setPrecio] = useState(String(inicial?.precio ?? ""));
   const [descuento, setDescuento] = useState(String(inicial?.descuento ?? 0));
   const [hasta, setHasta] = useState(inicial?.descuentoHasta ?? "");
+  const [galeria, setGaleria] = useState<FotoGaleria[]>((inicial?.galeria ?? []).map((url) => ({ url })));
 
   const vista = precioActual({ precio: Number(precio) || 0, descuento: Number(descuento) || 0, descuentoHasta: hasta || null }, hoy);
 
@@ -196,6 +203,17 @@ function FormularioProducto({ inicial, existentes, hoy, onCancelar, onGuardar }:
     setErrores([]);
     setArchivo(f);
     setVistaFoto(f ? URL.createObjectURL(f) : (inicial?.foto ?? null));
+  }
+
+  function agregarFotos(e: React.ChangeEvent<HTMLInputElement>) {
+    const archivos = [...(e.target.files ?? [])];
+    e.target.value = ""; // permite volver a elegir las mismas fotos
+    const problemas = [...new Set(archivos.map(errorDeFoto).filter((x) => x !== null))];
+    const validos = archivos.filter((f) => !errorDeFoto(f));
+    const espacio = MAX_FOTOS_GALERIA - galeria.length;
+    if (validos.length > espacio) problemas.push(`Máximo ${MAX_FOTOS_GALERIA} fotos extra: se agregaron solo ${Math.max(0, espacio)}.`);
+    setErrores(problemas);
+    setGaleria([...galeria, ...validos.slice(0, Math.max(0, espacio)).map((archivo) => ({ url: URL.createObjectURL(archivo), archivo }))]);
   }
 
   async function guardar(e: React.FormEvent<HTMLFormElement>) {
@@ -220,7 +238,9 @@ function FormularioProducto({ inicial, existentes, hoy, onCancelar, onGuardar }:
     try {
       const id = inicial?.id ?? idUnico(r.campos.nombre, existentes);
       const foto = archivo ? await repositorio.subirFoto(archivo, id) : inicial!.foto;
-      await onGuardar({ id, ...r.campos, foto }, inicial?.foto);
+      const fotosExtra: string[] = [];
+      for (const g of galeria) fotosExtra.push(g.archivo ? await repositorio.subirFoto(g.archivo, id) : g.url);
+      await onGuardar({ id, ...r.campos, foto, galeria: fotosExtra });
     } catch (err) {
       setErrores([(err as Error).message]);
     } finally {
@@ -229,11 +249,12 @@ function FormularioProducto({ inicial, existentes, hoy, onCancelar, onGuardar }:
   }
 
   return (
-    <section className="tarjeta mb-6 p-5" aria-labelledby="titulo-formulario">
-      <h2 id="titulo-formulario" className="mb-4 text-xl font-semibold">{inicial ? `Editar “${inicial.nombre}”` : "Nuevo producto"}</h2>
+    <section className="tarjeta relative mb-8 p-5 pt-7" aria-labelledby="titulo-formulario">
+      <Cinta />
+      <h2 id="titulo-formulario" className="mb-4 font-script text-4xl text-dorado-oscuro">{inicial ? `Editar “${inicial.nombre}”` : "Nuevo producto"}</h2>
       <form onSubmit={guardar} noValidate className="grid gap-4 md:grid-cols-[180px_1fr]">
         <div className="grid w-40 content-start gap-2 md:w-auto">
-          <div className="grid aspect-[3/4] place-items-center overflow-hidden rounded-xl border border-dashed border-borde bg-rosa-claro text-center text-sm text-suave">
+          <div className="grid aspect-[3/4] place-items-center overflow-hidden rounded-xl border-4 border-white bg-rosa-claro text-center text-sm text-suave shadow-[4px_4px_0_rgb(180_90_117/0.35)]">
             {vistaFoto ? (
               // eslint-disable-next-line @next/next/no-img-element -- vista previa local de la foto elegida
               <img src={vistaFoto} alt="Vista previa de la foto" className="size-full object-cover" />
@@ -274,7 +295,7 @@ function FormularioProducto({ inicial, existentes, hoy, onCancelar, onGuardar }:
             Descuento hasta (opcional)
             <input name="descuentoHasta" type="date" min={hoy} value={hasta} onChange={(e) => setHasta(e.target.value)} disabled={!Number(descuento)} className="campo font-normal disabled:opacity-50" />
           </label>
-          <p className="col-span-2 rounded-xl bg-crema px-3 py-2 text-sm" data-testid="vista-precio">
+          <p className="col-span-2 rounded-xl border-2 border-dashed border-rosa/50 bg-white px-3 py-2 text-sm" data-testid="vista-precio">
             Precio en el catálogo:{" "}
             {vista.antes ? (
               <>
@@ -292,6 +313,31 @@ function FormularioProducto({ inicial, existentes, hoy, onCancelar, onGuardar }:
             Ocasiones (separadas por coma)
             <input name="ocasiones" defaultValue={inicial?.ocasiones.join(", ")} placeholder="amor, cumpleaños" className="campo font-normal" />
           </label>
+          <fieldset className="col-span-2 grid gap-2">
+            <legend className="mb-1 text-sm font-semibold">
+              Más fotos para la ficha <span className="font-normal text-suave">(opcional, hasta {MAX_FOTOS_GALERIA})</span>
+            </legend>
+            <ul className="flex flex-wrap gap-3" data-testid="galeria-formulario">
+              {galeria.map((g, i) => (
+                <li key={g.url} className="relative">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- vista previa: puede ser una foto recién elegida */}
+                  <img src={g.url} alt={`Foto extra ${i + 1}`} className="size-20 rounded-xl border-[3px] border-white object-cover shadow-[3px_3px_0_rgb(180_90_117/0.35)]" />
+                  <button type="button" onClick={() => setGaleria(galeria.filter((x) => x !== g))} aria-label={`Quitar foto extra ${i + 1}`}
+                    className="absolute -top-2 -right-2 grid size-6 cursor-pointer place-items-center rounded-full bg-rosa text-sm font-bold text-white shadow">
+                    ×
+                  </button>
+                </li>
+              ))}
+              {galeria.length < MAX_FOTOS_GALERIA && (
+                <li>
+                  <label className="grid size-20 cursor-pointer place-items-center rounded-xl border-2 border-dashed border-rosa bg-white text-center text-xs font-semibold text-rosa">
+                    + Agregar fotos
+                    <input type="file" multiple accept={TIPOS_FOTO.join(",")} onChange={agregarFotos} className="sr-only" aria-label="Más fotos del producto" />
+                  </label>
+                </li>
+              )}
+            </ul>
+          </fieldset>
           <label className="col-span-2 flex items-center gap-2 text-sm font-semibold">
             <input name="visible" type="checkbox" defaultChecked={inicial?.visible ?? true} className="size-4 accent-rosa" />
             Visible en el catálogo

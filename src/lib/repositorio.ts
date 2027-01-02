@@ -10,7 +10,7 @@ export interface Repositorio {
   demo: boolean;
   listar(): Promise<Producto[]>; // todos, también los ocultos
   crear(p: Producto): Promise<void>;
-  actualizar(p: Producto, fotoAnterior?: string): Promise<void>;
+  actualizar(p: Producto, anterior?: Producto): Promise<void>; // con `anterior` borra las fotos que ya no usa
   eliminar(p: Producto): Promise<void>;
   subirFoto(archivo: File, id: string): Promise<string>; // devuelve la dirección de la foto
 }
@@ -31,6 +31,13 @@ function rutaEnAlmacen(foto: string): string | null {
   return ORIGEN_FOTOS && foto.startsWith(ORIGEN_FOTOS) ? foto.slice(ORIGEN_FOTOS.length) : null;
 }
 
+const fotosDe = (p: Producto) => [p.foto, ...p.galeria];
+
+async function borrarFotos(fotos: string[]) {
+  const rutas = fotos.map(rutaEnAlmacen).filter((r) => r !== null);
+  if (rutas.length) await supabaseNavegador().storage.from(BUCKET_FOTOS).remove(rutas);
+}
+
 const repositorioSupabase: Repositorio = {
   demo: false,
   async listar() {
@@ -42,21 +49,20 @@ const repositorioSupabase: Repositorio = {
     const { error } = await supabaseNavegador().from("productos").insert(aFila(p));
     lanzar(error?.code === "23505" ? { message: "ya existe un producto con ese nombre" } : error, "crear el producto");
   },
-  async actualizar(p, fotoAnterior) {
+  async actualizar(p, anterior) {
     const { error } = await supabaseNavegador().from("productos").update(aFila(p)).eq("id", p.id);
     lanzar(error, "guardar los cambios");
-    const vieja = fotoAnterior && fotoAnterior !== p.foto ? rutaEnAlmacen(fotoAnterior) : null;
-    if (vieja) await supabaseNavegador().storage.from(BUCKET_FOTOS).remove([vieja]);
+    if (anterior) await borrarFotos(fotosDe(anterior).filter((f) => !fotosDe(p).includes(f)));
   },
   async eliminar(p) {
     const { error } = await supabaseNavegador().from("productos").delete().eq("id", p.id);
     lanzar(error, "eliminar el producto");
-    const ruta = rutaEnAlmacen(p.foto);
-    if (ruta) await supabaseNavegador().storage.from(BUCKET_FOTOS).remove([ruta]);
+    await borrarFotos(fotosDe(p));
   },
   async subirFoto(archivo, id) {
     const extension = archivo.type.split("/")[1].replace("jpeg", "jpg");
-    const ruta = `${id}-${Date.now()}.${extension}`;
+    // Sufijo al azar: se suben varias fotos seguidas y no deben chocar de nombre
+    const ruta = `${id}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${extension}`;
     const almacen = supabaseNavegador().storage.from(BUCKET_FOTOS);
     const { error } = await almacen.upload(ruta, archivo, { contentType: archivo.type, cacheControl: "31536000" });
     lanzar(error, "subir la foto");
@@ -70,7 +76,8 @@ const CLAVE_DEMO = "km_productos";
 function leerDemo(): Producto[] {
   try {
     const guardado = JSON.parse(localStorage.getItem(CLAVE_DEMO) ?? "null");
-    return Array.isArray(guardado) ? guardado : PRODUCTOS_BASE;
+    // Los guardados antes de existir la galería no la traen
+    return Array.isArray(guardado) ? guardado.map((p: Producto) => ({ ...p, galeria: p.galeria ?? [] })) : PRODUCTOS_BASE;
   } catch {
     return PRODUCTOS_BASE;
   }

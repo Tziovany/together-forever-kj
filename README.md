@@ -5,8 +5,10 @@ Catálogo web del emprendimiento **KM Together Forever – detalles que perduran
 | Parte | Estado | Ruta |
 |---|---|---|
 | **Catálogo** | ✅ Listo para publicar | `/` y `/producto/[id]` |
+| **Mensajes del público** | ✅ Formulario “Cuéntanos tu idea” en la portada | `/#escribenos` |
 | **POS · Pedidos** | 🚧 En desarrollo (pedidos guardados en el navegador) | `/pos` |
-| **POS · Productos** | ✅ Gestor: crear, editar, ocultar, eliminar, fotos y descuentos | `/pos/productos` |
+| **POS · Productos** | ✅ Gestor: crear, editar, ocultar, eliminar, fotos (principal + extra) y descuentos | `/pos/productos` |
+| **POS · Mensajes** | ✅ Bandeja con los mensajes de la página, en vivo | `/pos/mensajes` |
 | **Hoja de marca** | Logo, ícono, fotos de perfil y colores (no indexada) | `/marca` |
 
 El POS no está enlazado desde el catálogo y no se indexa en buscadores.
@@ -97,7 +99,7 @@ Notas:
 ## Supabase
 
 1. Crear el proyecto en [supabase.com](https://supabase.com) (región São Paulo).
-2. **SQL Editor**: pegar y ejecutar [`supabase/esquema.sql`](supabase/esquema.sql). Crea las tablas, los permisos, el almacenamiento de fotos y carga los 20 productos. Se puede volver a ejecutar sin perder datos.
+2. **SQL Editor**: pegar y ejecutar [`supabase/esquema.sql`](supabase/esquema.sql). Crea las tablas, los permisos, el almacenamiento de fotos y carga los 20 productos. Se puede volver a ejecutar sin perder datos: **hay que volver a ejecutarlo al actualizar** (así se agregan la tabla de mensajes y las fotos extra).
 3. **Authentication → Users → Add user**: crear la cuenta del vendedor (con *Auto Confirm User*) y registrarla como vendedora:
    ```sql
    insert into public.vendedores (user_id) select id from auth.users where email = 'correo-del-vendedor@ejemplo.com';
@@ -105,15 +107,23 @@ Notas:
 4. **Authentication → Sign In / Providers**: desactivar *Allow new users to sign up*.
 5. Poner la URL y la llave publicable en `.env.local` (y en el hosting cuando se publique).
 
-**Seguridad:** la llave publicable es pública. Lo que protege los datos son las reglas (RLS) de `esquema.sql`: el público solo puede leer los productos visibles y solo las cuentas de la tabla `vendedores` pueden crear, editar, eliminar productos o subir fotos.
+**Seguridad:** la llave publicable es pública. Lo que protege los datos son las reglas (RLS) de `esquema.sql`: el público solo puede leer los productos visibles y solo las cuentas de la tabla `vendedores` pueden crear, editar, eliminar productos o subir fotos. En `mensajes` el público solo puede **enviar**: leerlos, marcarlos y borrarlos es solo del vendedor.
 
 ## Gestor de productos (`/pos/productos`)
 
 - **Crear** con foto (JPG, PNG o WEBP de hasta 5 MB), nombre, categoría, precio, descripción y ocasiones. La dirección del producto sale del nombre (`/producto/ramo-de-girasoles`).
 - **Descuentos** en porcentaje (0–90 %), con fecha de fin opcional (incluida). El catálogo muestra el precio anterior tachado y la etiqueta “-10%”; el botón de WhatsApp y los pedidos usan el precio con descuento. Al vencer, el precio vuelve solo.
-- **Ocultar / mostrar** sin borrar, y **eliminar** con confirmación (también borra la foto subida).
+- **Fotos extra** (hasta 8) para la ficha del producto: se eligen varias a la vez y se quitan con ×. En la ficha salen como miniaturas debajo de la foto grande.
+- **Ocultar / mostrar** sin borrar, y **eliminar** con confirmación (también borra las fotos subidas).
 - **Buscar** y filtrar por visibles, ocultos o con descuento.
 - Cada cambio se ve en el catálogo al instante: el POS pide al servidor refrescar la caché, y el servidor primero comprueba con Supabase que quien lo pide es vendedor. Si eso fallara, el catálogo se actualiza solo en menos de una hora.
+
+## Mensajes (`/#escribenos` → `/pos/mensajes`)
+
+- En la portada, **“Cuéntanos tu idea”**: nombre, celular, detalle que le interesa (opcional) y mensaje. Tiene un campo trampa oculto contra robots.
+- **Enviar por WhatsApp** abre WhatsApp con todo el mensaje escrito hacia el número del negocio; el cliente solo toca “Enviar” allá. (Que llegue sin ese paso necesitaría la API de WhatsApp Business de Meta.)
+- Además queda guardado en **POS → Mensajes**, que se actualiza sin recargar (Supabase Realtime) y muestra los sin leer en el menú. Sirve de respaldo si el cliente no termina de enviarlo por WhatsApp.
+- Desde la bandeja: **Responder por WhatsApp** (abre el chat con el cliente y marca el mensaje como leído), marcar leído / sin leer y eliminar.
 
 ### Dos modos
 
@@ -122,6 +132,7 @@ Notas:
 | Catálogo | Productos de la base | Los 20 productos de base (`src/lib/catalogo.ts`) |
 | Ingreso al POS | Correo y contraseña del vendedor | PIN de prueba `1234` (`/pos?demo=1` entra directo) |
 | Gestor de productos | Guarda en Supabase y se ve en el catálogo | Guarda en el navegador, no cambia el catálogo |
+| Mensajes | Tabla `mensajes`, llegan en vivo al POS | Se guardan en el navegador (se ven en el POS del mismo navegador) |
 
 GitHub Actions y las pruebas en navegador usan el modo demostración, así nunca tocan la base real.
 
@@ -163,18 +174,20 @@ En local Playwright usa el Chrome instalado; en GitHub Actions instala Chromium.
 src/
   app/
     (tienda)/              catálogo público (encabezado y pie compartidos)
-      page.tsx             portada + catálogo + cómo pedir
+      page.tsx             portada + catálogo + cómo pedir + formulario de mensajes
       producto/[id]/       ficha de cada producto
     pos/                   POS del vendedor (layout con ingreso y menú)
       page.tsx             pedidos
       productos/           gestor de productos
+      mensajes/            bandeja de mensajes del público
       acciones.ts          refrescar el catálogo tras un cambio (verifica al vendedor)
     marca/                 hoja de marca (logo y colores)
     icon.png               ícono de la pestaña (emblema del logo)
     not-found.tsx          página 404
   assets/marca/            logo original y emblema
-  components/              Logo, Catalogo, TarjetaProducto, Precio, FormularioPedido
-    pos/                   MarcoPos (ingreso y menú), PanelPedidos, GestorProductos
+  components/              Logo, Catalogo, TarjetaProducto, Precio, FormularioPedido, FormularioMensaje, GaleriaProducto
+                           Flores y Recorte: adornos y piezas del estilo "álbum de recortes"
+    pos/                   MarcoPos (ingreso y menú), PanelPedidos, GestorProductos, BandejaMensajes
   lib/
     catalogo.ts            tipos, precios y descuentos, categorías, productos de base
     productos.ts           lectura del catálogo en el servidor (con caché)
@@ -182,6 +195,8 @@ src/
     repositorio.ts         dónde guarda el gestor: Supabase o navegador (demo)
     supabase.ts            conexión con Supabase
     useSesion.ts           sesión del vendedor (Supabase Auth o PIN demo)
+    mensajes.ts            reglas de los mensajes del público (funciones puras)
+    buzon.ts               dónde quedan los mensajes: Supabase o navegador (demo)
     pedidos.ts             reglas de pedidos y ventas (funciones puras)
     usePedidos.ts          dónde se guardan los pedidos (hoy: navegador)
     config.ts              interruptor de pedidos en línea

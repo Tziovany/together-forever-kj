@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { formatoPesos } from "@/lib/catalogo";
 import { ESTADOS, fechaISO, pedidosACSV, resumen, type Estado } from "@/lib/pedidos";
 import { usePedidos } from "@/lib/usePedidos";
+import { Cinta, TituloEtiqueta } from "@/components/Recorte";
 
 const COLOR_ESTADO: Record<Estado, string> = {
   nuevo: "bg-amber-50",
@@ -45,14 +46,15 @@ export function PanelPedidos() {
   return (
     <>
       <main className="mx-auto max-w-6xl px-4 py-8">
-        <h1 className="titulo mb-3">Resumen del negocio</h1>
-        <p className="mb-5 rounded-xl bg-amber-50 px-3.5 py-2.5">🚧 POS en desarrollo: por ahora los pedidos se guardan solo en este navegador.</p>
+        <TituloEtiqueta como="h1" chico className="mb-6">Resumen del negocio</TituloEtiqueta>
+        <p className="nota mb-6">🚧 POS en desarrollo: por ahora los pedidos se guardan solo en este navegador.</p>
 
-        <div className="mb-6 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3.5" data-testid="kpis">
-          {kpis.map(([titulo, valor]) => (
-            <div key={titulo} className="tarjeta px-4.5 py-4">
+        <div className="mb-8 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-x-4 gap-y-6" data-testid="kpis">
+          {kpis.map(([titulo, valor], i) => (
+            <div key={titulo} className="tarjeta relative px-4.5 py-4">
+              <Cinta className={`w-14 ${i % 2 ? "right-4 rotate-6" : "left-4 -rotate-6"}`} />
               <span className="text-sm text-suave">{titulo}</span>
-              <strong className="block text-2xl">{valor}</strong>
+              <strong className="block text-2xl text-rosa">{valor}</strong>
             </div>
           ))}
         </div>
@@ -60,7 +62,7 @@ export function PanelPedidos() {
         <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
           <section className="tarjeta min-w-0 p-4.5">
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              <h2 className="mr-auto text-xl font-semibold">Pedidos</h2>
+              <h2 className="mr-auto font-script text-4xl text-dorado-oscuro">Pedidos</h2>
               <select value={filtro} onChange={(e) => setFiltro(e.target.value)} aria-label="Filtrar por estado" className="campo py-1.5">
                 <option value="todos">Todos</option>
                 {Object.entries(ESTADOS).map(([k, v]) => (
@@ -134,7 +136,7 @@ export function PanelPedidos() {
 
           <aside className="grid content-start gap-5">
             <section className="tarjeta p-4.5">
-              <h3 className="mb-3 font-semibold">Pedidos por estado</h3>
+              <h3 className="mb-3 font-script text-3xl text-dorado-oscuro">Pedidos por estado</h3>
               {Object.entries(ESTADOS).map(([k, v]) => (
                 <div key={k} className="mb-1.5 flex items-center gap-2 text-sm">
                   <span className="w-24">{v}</span>
@@ -144,7 +146,7 @@ export function PanelPedidos() {
               ))}
             </section>
             <section className="tarjeta p-4.5">
-              <h3 className="mb-2 font-semibold">Más pedidos</h3>
+              <h3 className="mb-2 font-script text-3xl text-dorado-oscuro">Más pedidos</h3>
               <ol className="text-sm">
                 {r.masVendidos.length ? (
                   r.masVendidos.map((m) => (
@@ -159,7 +161,7 @@ export function PanelPedidos() {
               </ol>
             </section>
             <section className="tarjeta p-4.5">
-              <h3 className="font-semibold">Datos de prueba</h3>
+              <h3 className="font-script text-3xl text-dorado-oscuro">Datos de prueba</h3>
               <p className="mb-3 text-sm text-suave">Solo mientras el POS está en desarrollo.</p>
               <div className="flex flex-wrap gap-2">
                 <button onClick={cargarEjemplos} className="btn-suave cursor-pointer px-3.5 py-1.5 text-sm">Cargar ejemplos</button>

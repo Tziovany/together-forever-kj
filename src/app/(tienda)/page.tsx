@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Catalogo } from "@/components/Catalogo";
 import { Flor, Mariposa, Petalo, Ramito, Sello } from "@/components/Flores";
+import { FormularioMensaje } from "@/components/FormularioMensaje";
+import { Cinta, HojaCuadriculada, TituloEtiqueta } from "@/components/Recorte";
 import { enlaceSaludo } from "@/lib/catalogo";
 import { obtenerProductos } from "@/lib/productos";
 
@@ -138,16 +140,22 @@ export default async function Inicio() {
         </div>
       </section>
 
-      <section id="catalogo" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-8">
-        <h2 className="titulo mb-3">Catálogo</h2>
-        <Catalogo productos={productos} />
-      </section>
+      {/* Catálogo sobre papel cuadriculado rosa con bordes rasgados, como un álbum de recortes */}
+      <HojaCuadriculada id="catalogo" className="scroll-mt-20 py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="mb-8 text-center">
+            <TituloEtiqueta>Catálogo…</TituloEtiqueta>
+          </div>
+          <Catalogo productos={productos} />
+        </div>
+      </HojaCuadriculada>
 
       <section id="como-pedir" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-8">
-        <h2 className="titulo mb-3">Cómo pedir</h2>
-        <ol className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
+        <h2 className="titulo mb-6">Cómo pedir</h2>
+        <ol className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-5 gap-y-8">
           {PASOS.map(([titulo, texto], i) => (
-            <li key={titulo} className="tarjeta p-5">
+            <li key={titulo} className="tarjeta relative p-5">
+              <Cinta className={i % 2 ? "right-6 rotate-3" : "left-6 -rotate-3"} />
               <span className="mb-2.5 grid size-9 place-items-center rounded-full bg-salvia font-bold text-white">{i + 1}</span>
               <h3 className="mb-1 font-semibold">{titulo}</h3>
               <p className="text-suave">{texto}</p>
@@ -155,6 +163,31 @@ export default async function Inicio() {
           ))}
         </ol>
       </section>
+
+      {/* Mensaje personalizado: llega directo a la bandeja "Mensajes" del POS */}
+      <HojaCuadriculada id="escribenos" className="mt-8 scroll-mt-20 py-16 sm:py-20">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 lg:grid-cols-[1fr_1.2fr]">
+          <div className="text-center lg:text-left">
+            <TituloEtiqueta>Cuéntanos tu idea</TituloEtiqueta>
+            <div className="tarjeta relative mt-8 p-6 text-left">
+              <Cinta />
+              <p className="text-lg">¿Tienes en mente un detalle que no está en el catálogo, o quieres cambiar algo de uno?</p>
+              <p className="mt-2 text-suave">Escríbelo aquí: se abre WhatsApp con tu mensaje listo para enviar a quien arma tu detalle.</p>
+              <ul className="mt-4 list-disc pl-5 text-sm tracking-wider text-rosa uppercase marker:text-dorado">
+                <li>La ocasión y para quién es</li>
+                <li>Frase, nombres y colores</li>
+                <li>Cuántas fotos quieres poner</li>
+                <li>Para qué fecha lo necesitas</li>
+              </ul>
+            </div>
+          </div>
+          <div className="tarjeta relative p-6 sm:p-8">
+            <Cinta className="left-10 w-24 -rotate-6" />
+            <Cinta className="right-10 w-24 rotate-6" />
+            <FormularioMensaje productos={productos.map(({ id, nombre }) => ({ id, nombre }))} />
+          </div>
+        </div>
+      </HojaCuadriculada>
     </>
   );
 }

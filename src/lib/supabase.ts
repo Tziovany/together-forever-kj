@@ -37,6 +37,7 @@ export interface FilaProducto {
   descripcion: string;
   ocasiones: string[];
   foto: string;
+  galeria?: string[]; // puede faltar si aún no se corrió la versión nueva de supabase/esquema.sql
   visible: boolean;
   orden: number;
 }
@@ -52,6 +53,7 @@ export function desdeFila(f: FilaProducto): Producto {
     descripcion: f.descripcion,
     ocasiones: f.ocasiones,
     foto: f.foto,
+    galeria: f.galeria ?? [],
     visible: f.visible,
   };
 }
@@ -67,6 +69,7 @@ export function aFila(p: Producto): Omit<FilaProducto, "orden"> {
     descripcion: p.descripcion,
     ocasiones: p.ocasiones,
     foto: p.foto,
+    galeria: p.galeria,
     visible: p.visible,
   };
 }

@@ -44,8 +44,13 @@ body {
 @utility sello {
   @apply rounded-full border border-borde bg-white px-3 py-1 text-sm;
 }
+/* Tarjeta de recorte: papel crema, borde rosa y sombra plana desplazada */
 @utility tarjeta {
-  @apply rounded-[20px] bg-white shadow-suave;
+  @apply rounded-[22px] border-2 border-rosa bg-crema shadow-[6px_6px_0_rgb(180_90_117/0.35)];
+}
+/* Nota pegada en el álbum (avisos del POS) */
+@utility nota {
+  @apply rounded-xl border-2 border-dashed border-dorado bg-crema px-3.5 py-2.5;
 }
 @utility campo {
   @apply rounded-xl border border-borde bg-white px-3 py-2.5 outline-salvia focus:outline-2;
@@ -75,3 +80,13 @@ body {
     50% { transform: translateY(-8px) rotate(3deg); }
   }
 }
+
+/* Papel cuadriculado rosa del catálogo */
+@utility papel-cuadriculado {
+  background-color: #f4c3cc;
+  background-image:
+    linear-gradient(to right, rgb(180 90 117 / 0.45) 2px, transparent 2px),
+    linear-gradient(to bottom, rgb(180 90 117 / 0.45) 2px, transparent 2px);
+  background-size: 46px 46px;
+}
+

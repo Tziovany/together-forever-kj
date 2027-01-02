@@ -123,3 +123,27 @@ export function Sello({ texto, className = "" }: Props & { texto: string }) {
     </svg>
   );
 }
+
+const RASGADO =
+  "M0 0 L0 16 L8 9 L25 25 L56 13 L79 11 L110 22 L142 17 L165 7 L196 13 L215 8 L244 6 L261 9 L284 5 L311 13 L331 22 L365 19 L393 6 L420 15 L453 23 L476 17 L502 20 L522 23 L548 21 L575 6 L599 8 L628 14 L644 26 L664 20 L696 16 L721 10 L749 22 L769 15 L795 12 L817 19 L835 6 L851 17 L872 18 L898 9 L928 11 L944 8 L964 23 L979 26 L1001 17 L1034 18 L1053 8 L1083 14 L1099 6 L1122 6 L1146 6 L1167 16 L1182 19 L1200 12 L1200 0 Z";
+
+// Borde de papel rasgado: una hoja blanca asoma debajo del papel crema. Con `abajo` se voltea para el borde inferior.
+export function PapelRasgado({ className = "", abajo = false }: Props & { abajo?: boolean }) {
+  return (
+    <svg viewBox="0 0 1200 40" preserveAspectRatio="none" className={`${abajo ? "-scale-y-100" : ""} ${className}`} aria-hidden="true">
+      <path d={RASGADO} transform="translate(0 10) scale(1 1.05)" fill="#ffffff" />
+      <path d={RASGADO} transform="translate(0 10)" fill="none" stroke="#eedfd2" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+      <rect width="1200" height="11" fill="#fdf8f2" />
+      <path d={RASGADO} transform="translate(0 4)" fill="#fdf8f2" />
+    </svg>
+  );
+}
+
+// Subrayado a mano para los títulos
+export function Garabato({ className = "" }: Props) {
+  return (
+    <svg viewBox="0 0 200 20" className={className} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
+      <path d="M4 12 C 30 4 50 18 76 10 S 120 4 146 12 S 184 14 196 6" />
+    </svg>
+  );
+}

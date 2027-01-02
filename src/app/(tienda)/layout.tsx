@@ -15,6 +15,7 @@ export default function LayoutTienda({ children }: LayoutProps<"/">) {
           <nav className="flex items-center gap-5 font-semibold">
             <Link href="/#catalogo" className="hidden md:inline">Catálogo</Link>
             <Link href="/#como-pedir" className="hidden md:inline">Cómo pedir</Link>
+            <Link href="/#escribenos" className="hidden md:inline">Escríbenos</Link>
             <Link href="/#catalogo" className="btn-primario px-4 py-1.5 text-sm">Ver detalles</Link>
           </nav>
         </div>

@@ -1,6 +1,12 @@
 
  RUN  v5.1.2 C:/Users/Giovanny/Documents/develop/regalos-bogota-kj
 
+ ✓ tests/unit/mensajes.test.ts > validación del mensaje > mensaje válido: limpia nombre y celular, guarda el nombre del detalle 2ms
+ ✓ tests/unit/mensajes.test.ts > validación del mensaje > el detalle es opcional 0ms
+ ✓ tests/unit/mensajes.test.ts > validación del mensaje > rechaza nombre corto, celular inválido, detalle inexistente y mensaje muy corto o muy largo 0ms
+ ✓ tests/unit/mensajes.test.ts > enlaces de WhatsApp > el formulario abre WhatsApp del negocio con todo el mensaje 0ms
+ ✓ tests/unit/mensajes.test.ts > enlaces de WhatsApp > el vendedor responde al celular del cliente con el detalle 0ms
+ ✓ tests/unit/mensajes.test.ts > bandeja > más recientes primero y conteo de sin leer 8ms
  ✓ tests/unit/catalogo.test.ts > catálogo > formato de pesos colombianos 2ms
  ✓ tests/unit/catalogo.test.ts > catálogo > productos base: ids únicos, precios, categorías válidas, foto existente y sin descuento 4ms
  ✓ tests/unit/catalogo.test.ts > catálogo > filtros por categoría y búsqueda 1ms
@@ -11,13 +17,13 @@
  ✓ tests/unit/catalogo.test.ts > descuentos > descuento sin fecha de fin, redondeado a centenas 0ms
  ✓ tests/unit/catalogo.test.ts > descuentos > vigente hasta el último día incluido y vencido después 0ms
  ✓ tests/unit/catalogo.test.ts > descuentos > producto para el catálogo trae precio final y anterior 0ms
- ✓ tests/unit/catalogo.test.ts > descuentos > la fecha de hoy es la de Bogotá, no la del servidor 14ms
+ ✓ tests/unit/catalogo.test.ts > descuentos > la fecha de hoy es la de Bogotá, no la del servidor 16ms
  ✓ tests/unit/pedidos.test.ts > validación > pedido válido no tiene errores 2ms
  ✓ tests/unit/pedidos.test.ts > validación > rechaza celular inválido, fecha pasada y cantidad fuera de rango 0ms
  ✓ tests/unit/pedidos.test.ts > validación > formulario vacío: 7 campos obligatorios 1ms
  ✓ tests/unit/pedidos.test.ts > validación > acepta entrega para hoy 0ms
  ✓ tests/unit/pedidos.test.ts > validación > fecha local no se corre a UTC en la noche de Bogotá 0ms
- ✓ tests/unit/pedidos.test.ts > pedidos > código consecutivo, total, teléfono limpio y estado nuevo 1ms
+ ✓ tests/unit/pedidos.test.ts > pedidos > código consecutivo, total, teléfono limpio y estado nuevo 0ms
  ✓ tests/unit/pedidos.test.ts > pedidos > pedido inválido no se crea 0ms
  ✓ tests/unit/pedidos.test.ts > pedidos > cambiar estado solo acepta estados y pedidos conocidos 0ms
  ✓ tests/unit/pedidos.test.ts > pedidos > datos guardados dañados devuelven lista vacía 0ms
@@ -34,9 +40,10 @@
  ✓ tests/unit/gestion.test.ts > validación del producto > errores: nombre corto, sin categoría, precio y descuento fuera de rango 0ms
  ✓ tests/unit/gestion.test.ts > validación del producto > rechaza categoría inventada, fecha inválida y más de 8 ocasiones 0ms
  ✓ tests/unit/gestion.test.ts > filas de Supabase > producto -> fila -> producto queda igual 0ms
+ ✓ tests/unit/gestion.test.ts > filas de Supabase > fila sin galería (base sin actualizar) queda con galería vacía 0ms
 
- Test Files  3 passed (3)
-      Tests  33 passed (33)
-   Start at  10:27:40
-   Duration  319ms (import 55%, transform 19%, tests 18%, worker 8%)
+ Test Files  4 passed (4)
+      Tests  40 passed (40)
+   Start at  14:17:30
+   Duration  294ms (import 52%, tests 22%, transform 17%, worker 9%)
 

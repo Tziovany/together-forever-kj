@@ -2,12 +2,12 @@
 
 Se regeneran con `pnpm evidencias` y en cada push en GitHub Actions. Las pruebas en navegador corren en **modo demostración** (sin Supabase), así nunca tocan la base real.
 
-## Resultados · Gestor de productos · 29/12/2026
+## Resultados · Mensajes y fotos extra · 02/01/2027
 
 | Archivo | Resultado |
 |---|---|
-| `01-pruebas-unitarias.txt` | **33/33** (Vitest): catálogo, descuentos (vigencia, redondeo, fecha de Bogotá), validación de productos, dirección desde el nombre, filas de Supabase, pedidos, ventas, CSV, WhatsApp |
-| `09-pruebas-navegador.txt` | **23/23** (Playwright sobre la versión de producción) |
+| `01-pruebas-unitarias.txt` | **40/40** (Vitest): catálogo, descuentos (vigencia, redondeo, fecha de Bogotá), validación de productos, dirección desde el nombre, filas de Supabase (con galería), pedidos, ventas, CSV, WhatsApp, mensajes del público |
+| `09-pruebas-navegador.txt` | **27/27** (Playwright sobre la versión de producción) |
 
 ## Capturas
 
@@ -24,6 +24,8 @@ Se regeneran con `pnpm evidencias` y en cada push en GitHub Actions. Las pruebas
 | `11-gestor-productos.png` | Gestor de productos con búsqueda |
 | `12-gestor-nuevo-producto.png` | Nuevo producto con foto, descuento del 10 % y vista previa del precio |
 | `13-gestor-celular.png` | Gestor en celular |
+| `14-mensaje-formulario.png` | Formulario “Cuéntanos tu idea” lleno, en la portada |
+| `15-pos-mensajes.png` | Bandeja de mensajes del POS con el mensaje recién llegado |
 
 ## Qué prueban las pruebas del gestor (modo demostración)
 
@@ -37,6 +39,18 @@ Se regeneran con `pnpm evidencias` y en cada push en GitHub Actions. Las pruebas
 | Los cambios siguen al recargar | ✔ |
 | Eliminar con confirmación; cancelar la confirmación no elimina | ✔ |
 | Filtro “Con descuento”: 25 % sobre $95.000 = `$71.300` | ✔ |
+| Fotos extra: agregar dos, quitar una, guardar y siguen al volver a editar | ✔ |
+| En celular no hay desbordes | ✔ |
+
+## Qué prueban las pruebas de mensajes (modo demostración)
+
+| Prueba | Resultado |
+|---|---|
+| Formulario vacío muestra los errores (nombre, celular, mensaje) | ✔ |
+| Enviar: abre WhatsApp del negocio con nombre, celular, detalle y mensaje; muestra “Solo toca Enviar allá” | ✔ |
+| Llega a POS → Mensajes con contador de sin leer, datos y enlace “Responder por WhatsApp” | ✔ |
+| Marcar leído, filtro “Solo sin leer” y eliminar con confirmación | ✔ |
+| Aparece en el POS abierto en otra pestaña sin recargar | ✔ |
 | En celular no hay desbordes | ✔ |
 | El formulario de ingreso no viaja en el HTML del servidor | ✔ |
 

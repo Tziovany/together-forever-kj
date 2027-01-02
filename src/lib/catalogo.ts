@@ -15,9 +15,12 @@ export interface Producto {
   descuentoHasta: string | null; // AAAA-MM-DD inclusive; null = sin fecha de fin
   ocasiones: string[];
   descripcion: string;
-  foto: string;
+  foto: string; // foto principal (catálogo y vista previa al compartir)
+  galeria: string[]; // fotos extra para la ficha del producto
   visible: boolean;
 }
+
+export const MAX_FOTOS_GALERIA = 8;
 
 export const CATEGORIAS: { id: Categoria | "todos"; nombre: string }[] = [
   { id: "todos", nombre: "Todo" },
@@ -55,6 +58,7 @@ const DATOS: DatosProducto[] = [
 export const PRODUCTOS_BASE: Producto[] = DATOS.map((p) => ({
   ...p,
   foto: `/productos/${p.id}.webp`,
+  galeria: [],
   descuento: 0,
   descuentoHasta: null,
   visible: true,

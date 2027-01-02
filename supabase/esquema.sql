@@ -35,6 +35,9 @@ create table if not exists public.productos (
 );
 alter table public.productos enable row level security;
 
+-- Fotos extra de la ficha del producto (la principal sigue en "foto"). Se agrega así para bases ya creadas.
+alter table public.productos add column if not exists galeria text[] not null default '{}';
+
 drop policy if exists "el público ve los productos visibles" on public.productos;
 create policy "el público ve los productos visibles" on public.productos
   for select to anon, authenticated using (visible or (select public.es_vendedor()));
@@ -109,3 +112,48 @@ insert into public.productos (id, nombre, categoria, precio, ocasiones, descripc
   ('cuadro-led-te-amo', 'Cuadro LED “Te amo”', 'cuadros', 95000, array['amor']::text[], 'Collage con luz blanca y letras en rojo.', '/productos/cuadro-led-te-amo.webp', 19),
   ('cuadro-led-pareja', 'Cuadro LED pareja con nombres', 'cuadros', 95000, array['amor', 'aniversario']::text[], 'Foto principal, collage, frase y nombres con corazón.', '/productos/cuadro-led-pareja.webp', 20)
 on conflict (id) do nothing;
+
+-- 5) Mensajes del público para el vendedor (formulario "Cuéntanos tu idea" de la página)
+-- El público solo puede enviar; leer, marcar como leído y borrar es solo del vendedor.
+create table if not exists public.mensajes (
+  id uuid primary key default gen_random_uuid(),
+  nombre text not null check (char_length(nombre) between 3 and 80),
+  telefono text not null check (telefono ~ '^3[0-9]{9}$'),
+  producto_id text,
+  producto text check (char_length(producto) <= 120),
+  texto text not null check (char_length(texto) between 10 and 1000),
+  leido boolean not null default false,
+  creado timestamptz not null default now()
+);
+alter table public.mensajes enable row level security;
+
+drop policy if exists "el público envía mensajes" on public.mensajes;
+create policy "el público envía mensajes" on public.mensajes
+  for insert to anon, authenticated with check (not leido);
+
+drop policy if exists "el vendedor lee mensajes" on public.mensajes;
+create policy "el vendedor lee mensajes" on public.mensajes
+  for select to authenticated using ((select public.es_vendedor()));
+
+drop policy if exists "el vendedor marca mensajes" on public.mensajes;
+create policy "el vendedor marca mensajes" on public.mensajes
+  for update to authenticated using ((select public.es_vendedor())) with check ((select public.es_vendedor()));
+
+drop policy if exists "el vendedor borra mensajes" on public.mensajes;
+create policy "el vendedor borra mensajes" on public.mensajes
+  for delete to authenticated using ((select public.es_vendedor()));
+
+-- El público solo llena estas columnas (no puede fijar id, fecha ni "leído")
+grant insert (nombre, telefono, producto_id, producto, texto) on public.mensajes to anon, authenticated;
+grant select, delete on public.mensajes to authenticated;
+grant update (leido) on public.mensajes to authenticated;
+
+-- Avisos en vivo al POS cuando llega un mensaje (Supabase Realtime)
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'mensajes'
+  ) then
+    alter publication supabase_realtime add table public.mensajes;
+  end if;
+end $$;

@@ -13,7 +13,7 @@ export interface DatosFormularioProducto {
   visible?: boolean;
 }
 
-export type CamposProducto = Omit<Producto, "id" | "foto">;
+export type CamposProducto = Omit<Producto, "id" | "foto" | "galeria">;
 
 export type ResultadoValidacion = { ok: true; campos: CamposProducto } | { ok: false; errores: string[] };
 

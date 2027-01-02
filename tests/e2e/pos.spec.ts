@@ -13,13 +13,16 @@ test.describe("POS del vendedor", () => {
     expect(html).not.toContain('name="clave"');
   });
 
-  test("menú del POS entre Pedidos y Productos", async ({ page }) => {
+  test("menú del POS entre Pedidos, Productos y Mensajes", async ({ page }) => {
     await page.goto("/pos?demo=1");
     const menu = page.getByRole("navigation", { name: "Secciones del POS" });
     await expect(menu.getByRole("link", { name: "Pedidos" })).toHaveAttribute("aria-current", "page");
     await menu.getByRole("link", { name: "Productos" }).click();
     await expect(page).toHaveURL(/\/pos\/productos$/);
     await expect(page.getByRole("heading", { name: "Productos" })).toBeVisible();
+    await menu.getByRole("link", { name: "Mensajes" }).click();
+    await expect(page).toHaveURL(/\/pos\/mensajes$/);
+    await expect(page.getByRole("heading", { name: "Mensajes" })).toBeVisible();
   });
 
   test("PIN incorrecto bloquea y el correcto entra", async ({ page }) => {
